@@ -1,0 +1,15 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+echo "🔍 Running pre-push checks..."
+
+echo "📝 Running TypeScript build..."
+pnpm build
+
+echo "🔍 Running lint checks..."
+pnpm lint
+
+echo "🎨 Running format checks..."
+pnpm format:check
+
+echo "✅ All checks passed. Continuing push..."
