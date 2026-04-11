@@ -13,7 +13,7 @@ import {
   type UserPermission,
   type UserRole,
   USER_ROLES,
-} from '../types/user'
+} from '../types/user.types'
 import { DeleteUserButton } from './delete-user-button'
 
 const PERM_LABELS: Record<UserPermission, string> = {
@@ -29,6 +29,21 @@ function roleBadgeVariant(role: UserRole): 'primary' | 'secondary' | 'outline' {
   if (role === 'Admin') return 'primary'
   if (role === 'Doctor') return 'secondary'
   return 'outline'
+}
+
+function formatLastLogin(iso: string | undefined): string {
+  if (!iso) return '—'
+  try {
+    return new Date(iso).toLocaleString('tr-TR', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+  } catch {
+    return '—'
+  }
 }
 
 export type UsersTableProps = {
@@ -48,6 +63,9 @@ export function UsersTable({
     <DataTable aria-label='Kullanıcı listesi'>
       <DataTableHead>
         <DataTableHeaderCell>Ad</DataTableHeaderCell>
+        <DataTableHeaderCell>E-posta</DataTableHeaderCell>
+        <DataTableHeaderCell>Durum</DataTableHeaderCell>
+        <DataTableHeaderCell>Son giriş</DataTableHeaderCell>
         <DataTableHeaderCell>Rol</DataTableHeaderCell>
         <DataTableHeaderCell>Rol güncelle</DataTableHeaderCell>
         <DataTableHeaderCell>İzinler</DataTableHeaderCell>
@@ -58,6 +76,17 @@ export function UsersTable({
           <DataTableRow key={u.id}>
             <DataTableCell>
               <span className='font-medium'>{u.name}</span>
+            </DataTableCell>
+            <DataTableCell className='max-w-[14rem] truncate text-muted-foreground'>
+              {u.email}
+            </DataTableCell>
+            <DataTableCell>
+              <Badge variant={u.isActive ? 'secondary' : 'outline'}>
+                {u.isActive ? 'Aktif' : 'Pasif'}
+              </Badge>
+            </DataTableCell>
+            <DataTableCell className='whitespace-nowrap tabular-nums text-muted-foreground'>
+              {formatLastLogin(u.lastLoginAt)}
             </DataTableCell>
             <DataTableCell>
               <Badge variant={roleBadgeVariant(u.role)}>{u.role}</Badge>

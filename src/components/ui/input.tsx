@@ -5,13 +5,11 @@ export type InputProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
   'id' | 'aria-describedby'
 > & {
-  /** Etiket + `htmlFor` bağlamı için zorunlu (erişilebilirlik). */
   id: string
   label: string
   error?: string
   hint?: string
   hideLabel?: boolean
-  /** Ek `aria-describedby` id’leri (ör. grup ipucu); dahili hint/error id’leri ile birleştirilir. */
   'aria-describedby'?: string
 }
 

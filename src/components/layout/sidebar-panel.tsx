@@ -2,7 +2,7 @@ import { useAppDispatch } from '@/app/hooks'
 import { NavLink } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { setCurrentNavRole } from '@/features/session/session.slice'
-import { USER_ROLES, type UserRole } from '@/features/users/types/user'
+import { USER_ROLES, type UserRole } from '@/features/users/types/user.types'
 import type { NavItem } from './navigation'
 
 export type SidebarPanelProps = {

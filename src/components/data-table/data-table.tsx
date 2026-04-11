@@ -15,7 +15,7 @@ export function DataTable({
   return (
     <div className={cn('overflow-x-auto rounded-b-xl', className)}>
       <table
-        className='w-full min-w-[640px] border-collapse text-left text-sm'
+        className='w-full min-w-[960px] border-collapse text-left text-sm'
         aria-label={ariaLabel}
       >
         {children}

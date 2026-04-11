@@ -5,7 +5,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react'
-import type { UserRole } from '@/features/users/types/user'
+import type { UserRole } from '@/features/users/types/user.types'
 
 export type NavItem = {
   to: string
