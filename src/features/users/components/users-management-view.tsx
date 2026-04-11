@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '@/app/hooks'
 import { useDebounce } from '@/hooks/use-debounce'
+import { useResetPageOnDeps } from '@/hooks/use-reset-page-on-deps'
+import { useUsersListFetch } from '@/hooks/use-users-list-fetch'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -66,15 +68,7 @@ export function UsersManagementView() {
     [page, debouncedSearch, roleFilter]
   )
 
-  useEffect(() => {
-    const req = dispatch(fetchUsers(listParams))
-    void req
-      .unwrap()
-      .then((res) => {
-        if (res.list.page !== listParams.page) setPage(res.list.page)
-      })
-      .catch(() => {})
-  }, [dispatch, listParams])
+  useUsersListFetch(listParams, { onServerPage: setPage })
 
   const toolbarDisabled = fetchLoading || mutationBusy
 
@@ -87,10 +81,7 @@ export function UsersManagementView() {
     setSearch(v)
   }
 
-  useEffect(() => {
-    const id = window.setTimeout(() => setPage(1), 0)
-    return () => window.clearTimeout(id)
-  }, [debouncedSearch])
+  useResetPageOnDeps(setPage, debouncedSearch)
 
   const handleRoleFilterChange = (v: RoleFilterValue) => {
     setRoleFilter(v)

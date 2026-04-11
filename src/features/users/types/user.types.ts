@@ -1,6 +1,15 @@
 export const USER_ROLES = ['Admin', 'Doctor', 'Patient'] as const
 export type UserRole = (typeof USER_ROLES)[number]
 
+export const USER_ROLE: { [K in UserRole]: K } = {
+  Admin: 'Admin',
+  Doctor: 'Doctor',
+  Patient: 'Patient',
+}
+
+export const REGISTRATION_ROLES = ['Doctor', 'Patient'] as const
+export type RegistrationRole = (typeof REGISTRATION_ROLES)[number]
+
 export const USER_PERMISSIONS = [
   'read',
   'write',

@@ -1,28 +1,14 @@
 import { useRef, useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
+import { FormProvider } from 'react-hook-form'
+import { useZodForm } from '@/hooks/use-zod-form'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { ConfigFormFields } from '@/components/ui/config-form-fields'
 import { Dialog } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Select } from '@/components/ui/select'
-import { newUserInputSchema } from '../schemas/user.schema'
-import {
-  type NewUserInput,
-  type UserPermission,
-  type UserRole,
-  USER_PERMISSIONS,
-  USER_ROLES,
-} from '../types/user.types'
-
-const PERM_LABELS: Record<UserPermission, string> = {
-  read: 'Okuma',
-  write: 'Yazma',
-  delete: 'Silme',
-  manage_users: 'Kullanıcı yönetimi',
-}
-
-const roleOptions = USER_ROLES.map((r) => ({ value: r, label: r }))
+import { FormActions } from '@/components/ui/form-actions'
+import { FormSection } from '@/components/ui/form-section'
+import { createNewUserFormFields } from '@/features/users/form-configs/new-user.fields'
+import { newUserInputSchema } from '@/features/users/schemas/user.schema'
+import type { NewUserInput } from '@/features/users/types/user.types'
 
 export type UserFormModalProps = {
   open: boolean
@@ -34,20 +20,17 @@ export function UserFormModal({ open, onClose, onSubmit }: UserFormModalProps) {
   const nameRef = useRef<HTMLInputElement>(null)
   const [rootError, setRootError] = useState<string | null>(null)
 
-  const form = useForm<NewUserInput>({
-    resolver: zodResolver(newUserInputSchema),
-    defaultValues: {
-      name: '',
-      email: '',
-      role: 'Patient',
-      isActive: true,
-      permissions: [],
-    },
+  const [fields] = useState(() => createNewUserFormFields(nameRef)) // eslint-disable-line react-hooks/refs -- ref kimliği
+
+  const methods = useZodForm<NewUserInput>(newUserInputSchema, {
+    name: '',
+    email: '',
+    role: 'Patient',
+    isActive: true,
+    permissions: [],
   })
 
-  const { control, handleSubmit, register, reset, formState } = form
-  const { ref: nameFieldRef, ...nameFieldProps } = register('name')
-  const { ref: emailFieldRef, ...emailFieldProps } = register('email')
+  const { handleSubmit, reset, formState } = methods
 
   const closeModal = () => {
     reset()
@@ -81,146 +64,44 @@ export function UserFormModal({ open, onClose, onSubmit }: UserFormModalProps) {
       description='Ad, e-posta, rol ve izinleri girin. Zorunlu alanlar işaretlenmiştir.'
       initialFocus={nameRef}
     >
-      <form
-        onSubmit={submit}
-        className='space-y-5'
-        noValidate
-        aria-label='Yeni kullanıcı formu'
-        aria-describedby={rootError ? 'user-form-root-error' : undefined}
-      >
-        <Input
-          id='new-user-name'
-          label='Ad soyad'
-          autoComplete='name'
-          required
-          error={formState.errors.name?.message}
-          {...nameFieldProps}
-          ref={(el) => {
-            nameFieldRef(el)
-            nameRef.current = el
-          }}
-        />
-
-        <Input
-          id='new-user-email'
-          label='E-posta'
-          type='email'
-          autoComplete='email'
-          required
-          error={formState.errors.email?.message}
-          {...emailFieldProps}
-          ref={emailFieldRef}
-        />
-
-        <Controller
-          name='role'
-          control={control}
-          render={({ field, fieldState }) => (
-            <Select<UserRole>
-              id='new-user-role'
-              label='Rol'
-              value={field.value}
-              onChange={(v) => field.onChange(v)}
-              options={roleOptions}
-              required
-              error={fieldState.error?.message}
+      <FormProvider {...methods}>
+        <form
+          onSubmit={submit}
+          noValidate
+          aria-label='Yeni kullanıcı formu'
+          aria-describedby={rootError ? 'user-form-root-error' : undefined}
+        >
+          <FormSection className='space-y-5'>
+            <ConfigFormFields<NewUserInput>
+              fields={fields}
+              idPrefix='new-user'
             />
-          )}
-        />
 
-        <Controller
-          name='isActive'
-          control={control}
-          render={({ field }) => (
-            <Checkbox
-              id='new-user-active'
-              label='Hesap aktif'
-              checked={field.value}
-              onChange={(e) => field.onChange(e.target.checked)}
-              onBlur={field.onBlur}
-            />
-          )}
-        />
-
-        <Controller
-          name='permissions'
-          control={control}
-          render={({ field, fieldState }) => (
-            <fieldset
-              className='space-y-2 rounded-xl border border-border p-4'
-              aria-invalid={fieldState.error ? true : undefined}
-              aria-describedby={
-                fieldState.error?.message
-                  ? 'perm-hint permissions-error'
-                  : 'perm-hint'
-              }
-            >
-              <legend className='px-1 text-sm font-medium text-foreground'>
-                İzinler
-              </legend>
-              <p className='text-xs text-muted-foreground' id='perm-hint'>
-                En az bir izin seçin.
+            {rootError ? (
+              <p
+                id='user-form-root-error'
+                className='text-sm text-destructive'
+                role='alert'
+                aria-live='assertive'
+              >
+                {rootError}
               </p>
-              <div className='space-y-2'>
-                {USER_PERMISSIONS.map((p) => {
-                  const id = `perm-${p}`
-                  return (
-                    <Checkbox
-                      key={p}
-                      id={id}
-                      label={PERM_LABELS[p]}
-                      aria-describedby={
-                        fieldState.error?.message
-                          ? 'perm-hint permissions-error'
-                          : 'perm-hint'
-                      }
-                      aria-invalid={fieldState.error ? true : undefined}
-                      checked={field.value.includes(p)}
-                      onChange={(e) => {
-                        const checked = e.target.checked
-                        const next = checked
-                          ? [...field.value, p]
-                          : field.value.filter((x) => x !== p)
-                        field.onChange(next)
-                      }}
-                    />
-                  )
-                })}
-                {fieldState.error?.message ? (
-                  <p
-                    id='permissions-error'
-                    className='text-sm text-destructive'
-                    role='alert'
-                    aria-live='assertive'
-                  >
-                    {fieldState.error.message}
-                  </p>
-                ) : null}
-              </div>
-            </fieldset>
-          )}
-        />
+            ) : null}
 
-        {rootError ? (
-          <p
-            id='user-form-root-error'
-            className='text-sm text-destructive'
-            role='alert'
-            aria-live='assertive'
-          >
-            {rootError}
-          </p>
-        ) : null}
-
-        <div className='flex justify-end gap-2 pt-2'>
-          <Button type='button' variant='secondary' onClick={closeModal}>
-            Vazgeç
-          </Button>
-          <Button type='submit' disabled={formState.isSubmitting}>
-            {formState.isSubmitting ? 'Kaydediliyor…' : 'Kaydet'}
-          </Button>
-        </div>
-      </form>
+            <FormActions
+              variant='modal'
+              submitLabel='Kaydet'
+              submittingLabel='Kaydediliyor…'
+              isSubmitting={formState.isSubmitting}
+              secondary={
+                <Button type='button' variant='secondary' onClick={closeModal}>
+                  Vazgeç
+                </Button>
+              }
+            />
+          </FormSection>
+        </form>
+      </FormProvider>
     </Dialog>
   )
 }

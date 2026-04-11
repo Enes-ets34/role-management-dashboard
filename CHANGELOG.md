@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.5.0 - Routing, auth & forms (2026-04-11)
+
+- Added shared route constants and navigation config for type-safe paths
+- Updated auth layout to a brand gradient panel
+- Simplified mock login and registration flows
+- Added config-driven forms with Zod and React Hook Form
+- Added reusable hooks for dashboard summary and user list fetching
+- Replaced scattered role and field string literals with shared constants
+
 ## v0.4.0 - UI system & dashboard foundation (2026-04-11)
 
 - Added reusable UI component system

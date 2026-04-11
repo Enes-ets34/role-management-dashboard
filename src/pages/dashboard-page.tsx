@@ -1,5 +1,4 @@
-import { useEffect } from 'react'
-import { useAppDispatch, useAppSelector } from '@/app/hooks'
+import { useAppSelector } from '@/app/hooks'
 import {
   Activity,
   HeartPulse,
@@ -8,6 +7,8 @@ import {
   UserRound,
   Users,
 } from 'lucide-react'
+import { useDocumentTitle } from '@/hooks/use-document-title'
+import { useUserDirectorySummaryFetch } from '@/hooks/use-user-directory-summary'
 import {
   Card,
   CardContent,
@@ -22,7 +23,6 @@ import {
   selectUserDirectorySummary,
   selectUsersFetchLoading,
 } from '@/features/users/store/users.selectors'
-import { fetchUserDirectorySummary } from '@/features/users/store/users.slice'
 
 function formatLoginAt(iso: string | undefined): string {
   if (!iso) return '—'
@@ -39,13 +39,11 @@ function formatLoginAt(iso: string | undefined): string {
 }
 
 export function DashboardPage() {
-  const dispatch = useAppDispatch()
+  useDocumentTitle('Özet')
   const summary = useAppSelector(selectUserDirectorySummary)
   const loading = useAppSelector(selectUsersFetchLoading)
 
-  useEffect(() => {
-    void dispatch(fetchUserDirectorySummary())
-  }, [dispatch])
+  useUserDirectorySummaryFetch()
 
   return (
     <div className='space-y-8'>
