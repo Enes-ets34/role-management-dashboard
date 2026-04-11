@@ -10,7 +10,6 @@ export type CheckboxProps = Omit<
   hint?: string
   error?: string
   hideLabel?: boolean
-  /** Ek `aria-describedby` id’leri (ör. alan grubu ipucu); dahili hint/error id’leri ile birleştirilir. */
   'aria-describedby'?: string
 }
 

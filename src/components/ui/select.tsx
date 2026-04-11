@@ -23,7 +23,6 @@ export type SelectProps<T extends string> = {
   className?: string
   buttonClassName?: string
   hideLabel?: boolean
-  /** Ek `aria-describedby` id’leri; dahili hint/error id’leri ile birleştirilir. */
   'aria-describedby'?: string
 }
 

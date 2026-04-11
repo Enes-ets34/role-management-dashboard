@@ -1,5 +1,5 @@
 import { Select } from '@/components/ui/select'
-import { type UserRole, USER_ROLES } from '../types/user'
+import { type UserRole, USER_ROLES } from '../types/user.types'
 
 export type RoleFilterValue = 'all' | UserRole
 

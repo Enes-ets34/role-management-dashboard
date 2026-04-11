@@ -4,7 +4,7 @@ import {
   DialogPanel,
   DialogTitle,
 } from '@headlessui/react'
-import type { UserRole } from '@/features/users/types/user'
+import type { UserRole } from '@/features/users/types/user.types'
 import type { NavItem } from './navigation'
 import { SidebarPanel } from './sidebar-panel'
 

@@ -1,7 +1,14 @@
 import type { ZodError } from 'zod'
-import { initialUsers } from '../data/initial-users'
+import { buildMockUserDataset } from '../data/generate-users'
 import { newUserInputSchema } from '../schemas/user.schema'
-import type { NewUserInput, User, UserRole } from '../types/user'
+import type {
+  ListUsersParams,
+  ListUsersResult,
+  NewUserInput,
+  User,
+  UserDirectorySummary,
+  UserRole,
+} from '../types/user.types'
 
 const API_DELAY_MS = 380
 
@@ -18,19 +25,88 @@ function cloneUsers(list: User[]): User[] {
   }))
 }
 
-let inMemoryUsers: User[] = cloneUsers(initialUsers)
+let inMemoryUsers: User[] = cloneUsers(buildMockUserDataset())
 
 function normalizeName(name: string): string {
   return name.trim().toLowerCase()
+}
+
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase()
 }
 
 function firstSchemaMessage(error: ZodError): string {
   return error.issues[0]?.message ?? 'Girdi doğrulanamadı.'
 }
 
-export async function getUsers(): Promise<User[]> {
+function filterUsers(
+  list: User[],
+  search: string,
+  role: UserRole | 'all' | undefined
+): User[] {
+  let out = list
+  const q = search.trim().toLowerCase()
+  if (q) {
+    out = out.filter(
+      (u) =>
+        u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)
+    )
+  }
+  if (role && role !== 'all') {
+    out = out.filter((u) => u.role === role)
+  }
+  return out
+}
+
+export async function listUsers(
+  params: ListUsersParams = {}
+): Promise<ListUsersResult> {
   await delay()
-  return cloneUsers(inMemoryUsers)
+  const pageSize = Math.max(1, Math.min(params.pageSize ?? 10, 100))
+  const requestedPage = Math.max(1, params.page ?? 1)
+  const search = params.search ?? ''
+  const role = params.role ?? 'all'
+
+  const filtered = filterUsers(inMemoryUsers, search, role)
+  const total = filtered.length
+  const totalPages = Math.max(1, Math.ceil(total / pageSize))
+  const page = Math.min(requestedPage, totalPages)
+  const start = (page - 1) * pageSize
+  const items = cloneUsers(filtered.slice(start, start + pageSize))
+
+  return { items, total, page, pageSize }
+}
+
+export async function getDirectorySummary(): Promise<UserDirectorySummary> {
+  await delay()
+  const list = inMemoryUsers
+  const totalUsers = list.length
+  const activeUsers = list.filter((u) => u.isActive).length
+  const adminCount = list.filter((u) => u.role === 'Admin').length
+  const doctorCount = list.filter((u) => u.role === 'Doctor').length
+  const patientCount = list.filter((u) => u.role === 'Patient').length
+
+  const withLogin = list
+    .filter((u): u is User & { lastLoginAt: string } => Boolean(u.lastLoginAt))
+    .sort(
+      (a, b) =>
+        new Date(b.lastLoginAt).getTime() - new Date(a.lastLoginAt).getTime()
+    )
+    .slice(0, 5)
+    .map((u) => ({
+      id: u.id,
+      name: u.name,
+      lastLoginAt: u.lastLoginAt,
+    }))
+
+  return {
+    totalUsers,
+    activeUsers,
+    adminCount,
+    doctorCount,
+    patientCount,
+    recentLogins: withLogin,
+  }
 }
 
 export async function addUser(input: NewUserInput): Promise<User> {
@@ -40,9 +116,13 @@ export async function addUser(input: NewUserInput): Promise<User> {
     throw new Error(firstSchemaMessage(parsed.error))
   }
   const body = parsed.data
-  const key = normalizeName(body.name)
-  if (inMemoryUsers.some((u) => normalizeName(u.name) === key)) {
+  const nameKey = normalizeName(body.name)
+  const emailKey = normalizeEmail(body.email)
+  if (inMemoryUsers.some((u) => normalizeName(u.name) === nameKey)) {
     throw new Error('Bu isimde bir kullanıcı zaten kayıtlı.')
+  }
+  if (inMemoryUsers.some((u) => normalizeEmail(u.email) === emailKey)) {
+    throw new Error('Bu e-posta ile kayıtlı bir kullanıcı var.')
   }
   const user: User = {
     ...body,
