@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.0 - Users domain foundation (2026-04-11)
+
+- Added users domain types and mock data
+- Implemented fake API service layer
+- Added Redux Toolkit slice and selectors
+- Added Zod-based validation schema
+- Improved feature-first store structure
+
 ## v0.2.0 - App shell & layout (2026-04-11)
 
 - App shell, Redux provider, placeholder store
