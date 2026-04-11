@@ -13,7 +13,7 @@ import {
   type UserRole,
   USER_PERMISSIONS,
   USER_ROLES,
-} from '../types/user'
+} from '../types/user.types'
 
 const PERM_LABELS: Record<UserPermission, string> = {
   read: 'Okuma',
@@ -38,13 +38,16 @@ export function UserFormModal({ open, onClose, onSubmit }: UserFormModalProps) {
     resolver: zodResolver(newUserInputSchema),
     defaultValues: {
       name: '',
+      email: '',
       role: 'Patient',
+      isActive: true,
       permissions: [],
     },
   })
 
   const { control, handleSubmit, register, reset, formState } = form
   const { ref: nameFieldRef, ...nameFieldProps } = register('name')
+  const { ref: emailFieldRef, ...emailFieldProps } = register('email')
 
   const closeModal = () => {
     reset()
@@ -75,7 +78,7 @@ export function UserFormModal({ open, onClose, onSubmit }: UserFormModalProps) {
       open={open}
       onClose={closeModal}
       title='Yeni kullanıcı'
-      description='Ad, rol ve izinleri girin. Zorunlu alanlar işaretlenmiştir.'
+      description='Ad, e-posta, rol ve izinleri girin. Zorunlu alanlar işaretlenmiştir.'
       initialFocus={nameRef}
     >
       <form
@@ -98,6 +101,17 @@ export function UserFormModal({ open, onClose, onSubmit }: UserFormModalProps) {
           }}
         />
 
+        <Input
+          id='new-user-email'
+          label='E-posta'
+          type='email'
+          autoComplete='email'
+          required
+          error={formState.errors.email?.message}
+          {...emailFieldProps}
+          ref={emailFieldRef}
+        />
+
         <Controller
           name='role'
           control={control}
@@ -110,6 +124,20 @@ export function UserFormModal({ open, onClose, onSubmit }: UserFormModalProps) {
               options={roleOptions}
               required
               error={fieldState.error?.message}
+            />
+          )}
+        />
+
+        <Controller
+          name='isActive'
+          control={control}
+          render={({ field }) => (
+            <Checkbox
+              id='new-user-active'
+              label='Hesap aktif'
+              checked={field.value}
+              onChange={(e) => field.onChange(e.target.checked)}
+              onBlur={field.onBlur}
             />
           )}
         />

@@ -1,9 +1,25 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import * as usersApi from '../services/fake-users-api'
-import type { NewUserInput, User, UserRole } from '../types/user'
+import type {
+  ListUsersParams,
+  NewUserInput,
+  User,
+  UserDirectorySummary,
+  UserRole,
+} from '../types/user.types'
+
+export type UsersListState = {
+  items: User[]
+  total: number
+  page: number
+  pageSize: number
+  appliedSearch: string
+  appliedRole: UserRole | 'all'
+}
 
 export interface UsersState {
-  users: User[]
+  list: UsersListState
+  summary: UserDirectorySummary | null
   loading: {
     fetch: boolean
     mutation: boolean
@@ -11,8 +27,18 @@ export interface UsersState {
   error: string | null
 }
 
+const emptyList = (): UsersListState => ({
+  items: [],
+  total: 0,
+  page: 1,
+  pageSize: 5,
+  appliedSearch: '',
+  appliedRole: 'all',
+})
+
 const initialState: UsersState = {
-  users: [],
+  list: emptyList(),
+  summary: null,
   loading: { fetch: false, mutation: false },
   error: null,
 }
@@ -20,6 +46,7 @@ const initialState: UsersState = {
 const UI_ERROR = {
   fetchList:
     'Kullanıcılar yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.',
+  fetchSummary: 'Özet verileri yüklenemedi. Lütfen tekrar deneyin.',
   addUser:
     'Kullanıcı eklenemedi. Bilgileri kontrol edip yeniden deneyebilirsiniz.',
   updateRole: 'Rol güncellenemedi. Lütfen tekrar deneyin.',
@@ -35,12 +62,31 @@ function toErrorMessage(value: unknown): string {
 }
 
 export const fetchUsers = createAsyncThunk<
-  User[],
+  {
+    list: Awaited<ReturnType<typeof usersApi.listUsers>>
+    summary: UserDirectorySummary
+  },
+  ListUsersParams,
+  { rejectValue: string }
+>('users/fetchList', async (params, { rejectWithValue }) => {
+  try {
+    const [list, summary] = await Promise.all([
+      usersApi.listUsers(params),
+      usersApi.getDirectorySummary(),
+    ])
+    return { list, summary }
+  } catch (e) {
+    return rejectWithValue(toErrorMessage(e))
+  }
+})
+
+export const fetchUserDirectorySummary = createAsyncThunk<
+  UserDirectorySummary,
   void,
   { rejectValue: string }
->('users/fetchAll', async (_, { rejectWithValue }) => {
+>('users/fetchSummary', async (_, { rejectWithValue }) => {
   try {
-    return await usersApi.getUsers()
+    return await usersApi.getDirectorySummary()
   } catch (e) {
     return rejectWithValue(toErrorMessage(e))
   }
@@ -99,7 +145,17 @@ export const usersSlice = createSlice({
       })
       .addCase(fetchUsers.fulfilled, (state, action) => {
         state.loading.fetch = false
-        state.users = action.payload
+        const { list, summary } = action.payload
+        const p = action.meta.arg
+        state.list = {
+          items: list.items,
+          total: list.total,
+          page: list.page,
+          pageSize: list.pageSize,
+          appliedSearch: p.search ?? '',
+          appliedRole: p.role ?? 'all',
+        }
+        state.summary = summary
       })
       .addCase(fetchUsers.rejected, (state, action) => {
         state.loading.fetch = false
@@ -107,13 +163,26 @@ export const usersSlice = createSlice({
           action.payload ?? action.error.message ?? UI_ERROR.fetchList
       })
 
+      .addCase(fetchUserDirectorySummary.pending, (state) => {
+        state.loading.fetch = true
+        state.error = null
+      })
+      .addCase(fetchUserDirectorySummary.fulfilled, (state, action) => {
+        state.loading.fetch = false
+        state.summary = action.payload
+      })
+      .addCase(fetchUserDirectorySummary.rejected, (state, action) => {
+        state.loading.fetch = false
+        state.error =
+          action.payload ?? action.error.message ?? UI_ERROR.fetchSummary
+      })
+
       .addCase(addUser.pending, (state) => {
         state.loading.mutation = true
         state.error = null
       })
-      .addCase(addUser.fulfilled, (state, action) => {
+      .addCase(addUser.fulfilled, (state) => {
         state.loading.mutation = false
-        state.users.push(action.payload)
       })
       .addCase(addUser.rejected, (state, action) => {
         state.loading.mutation = false
@@ -124,10 +193,8 @@ export const usersSlice = createSlice({
         state.loading.mutation = true
         state.error = null
       })
-      .addCase(updateUserRole.fulfilled, (state, action) => {
+      .addCase(updateUserRole.fulfilled, (state) => {
         state.loading.mutation = false
-        const i = state.users.findIndex((u) => u.id === action.payload.id)
-        if (i !== -1) state.users[i] = action.payload
       })
       .addCase(updateUserRole.rejected, (state, action) => {
         state.loading.mutation = false
@@ -139,9 +206,8 @@ export const usersSlice = createSlice({
         state.loading.mutation = true
         state.error = null
       })
-      .addCase(deleteUser.fulfilled, (state, action) => {
+      .addCase(deleteUser.fulfilled, (state) => {
         state.loading.mutation = false
-        state.users = state.users.filter((u) => u.id !== action.payload)
       })
       .addCase(deleteUser.rejected, (state, action) => {
         state.loading.mutation = false

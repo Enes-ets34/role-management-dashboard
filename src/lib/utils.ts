@@ -5,7 +5,6 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-/** `aria-describedby` için id listesini tek stringde birleştirir. */
 export function mergeAriaDescribedBy(
   parts: Array<string | null | undefined>
 ): string | undefined {
