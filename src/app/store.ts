@@ -1,14 +1,9 @@
-import { configureStore, createSlice } from '@reduxjs/toolkit'
-
-const appSlice = createSlice({
-  name: 'app',
-  initialState: { ready: true as const },
-  reducers: {},
-})
+import { configureStore } from '@reduxjs/toolkit'
+import { usersReducer } from '../features/users/store/users.slice'
 
 export const store = configureStore({
   reducer: {
-    app: appSlice.reducer,
+    users: usersReducer,
   },
 })
 

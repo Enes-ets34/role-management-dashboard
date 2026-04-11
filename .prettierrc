@@ -29,7 +29,7 @@
     "<THIRD_PARTY_MODULES>",
     "^@/assets/(.*)",
     "^@/api/(.*)$",
-    "^@/stores/(.*)$",
+    "^@/store/(.*)$",
     "^@/lib/(.*)$",
     "^@/utils/(.*)$",
     "^@/constants/(.*)$",

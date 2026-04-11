@@ -1,4 +1,4 @@
-import { UsersPage } from '../pages/users-page'
+import { UsersPage } from '../pages/users'
 
 export default function App() {
   return (
