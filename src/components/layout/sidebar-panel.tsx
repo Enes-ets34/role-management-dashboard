@@ -1,24 +1,50 @@
 import { useAppDispatch } from '@/app/hooks'
-import { NavLink } from 'react-router-dom'
+import { ROUTES, type NavItem } from '@/routes'
+import { LogOut } from 'lucide-react'
+import { NavLink, useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/utils'
-import { setCurrentNavRole } from '@/features/session/session.slice'
-import { USER_ROLES, type UserRole } from '@/features/users/types/user.types'
-import type { NavItem } from './navigation'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { logout } from '@/features/session/session.slice'
+import {
+  USER_ROLE,
+  type User,
+  type UserRole,
+} from '@/features/users/types/user.types'
+
+const ROLE_BADGE_VARIANT = {
+  [USER_ROLE.Admin]: 'primary',
+  [USER_ROLE.Doctor]: 'secondary',
+  [USER_ROLE.Patient]: 'outline',
+} as const satisfies Record<UserRole, 'primary' | 'secondary' | 'outline'>
+
+function roleBadgeVariant(
+  role: User['role']
+): (typeof ROLE_BADGE_VARIANT)[UserRole] {
+  return ROLE_BADGE_VARIANT[role]
+}
 
 export type SidebarPanelProps = {
   items: NavItem[]
+  user: User
   onNavigate?: () => void
   className?: string
-  currentRole: UserRole
 }
 
 export function SidebarPanel({
   items,
+  user,
   onNavigate,
   className,
-  currentRole,
 }: SidebarPanelProps) {
   const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+
+  const handleLogout = () => {
+    dispatch(logout())
+    onNavigate?.()
+    void navigate(ROUTES.LOGIN, { replace: true })
+  }
 
   return (
     <div className={cn('flex h-full min-h-0 flex-col bg-card', className)}>
@@ -45,7 +71,7 @@ export function SidebarPanel({
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground'
               )
             }
-            end={to === '/dashboard'}
+            end={to === ROUTES.DASHBOARD}
           >
             <Icon className='h-5 w-5 shrink-0' aria-hidden />
             {label}
@@ -54,34 +80,24 @@ export function SidebarPanel({
       </nav>
       <footer className='border-t border-border p-4'>
         <p
-          className='text-xs font-medium text-muted-foreground'
-          id='nav-role-hint'
+          className='truncate text-sm font-medium text-foreground'
+          title={user.name}
         >
-          Menü rolü (mock)
+          {user.name}
         </p>
-        <div
-          className='mt-2 flex flex-wrap gap-1.5'
-          role='group'
-          aria-label='Gezinme rolünü seç'
-          aria-describedby='nav-role-hint'
-        >
-          {USER_ROLES.map((role) => (
-            <button
-              key={role}
-              type='button'
-              onClick={() => dispatch(setCurrentNavRole(role))}
-              aria-pressed={role === currentRole}
-              className={cn(
-                'rounded-lg border px-2 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                role === currentRole
-                  ? 'bg-primary/10 border-primary text-primary'
-                  : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground'
-              )}
-            >
-              {role}
-            </button>
-          ))}
+        <div className='mt-2 flex items-center gap-2'>
+          <Badge variant={roleBadgeVariant(user.role)}>{user.role}</Badge>
         </div>
+        <Button
+          type='button'
+          variant='secondary'
+          size='sm'
+          className='mt-3 w-full justify-center gap-2'
+          onClick={handleLogout}
+        >
+          <LogOut className='h-4 w-4 shrink-0' aria-hidden />
+          Çıkış yap
+        </Button>
       </footer>
     </div>
   )

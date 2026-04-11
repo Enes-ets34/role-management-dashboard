@@ -1,19 +1,19 @@
+import type { NavItem } from '@/routes'
 import {
   Dialog,
   DialogBackdrop,
   DialogPanel,
   DialogTitle,
 } from '@headlessui/react'
-import type { UserRole } from '@/features/users/types/user.types'
-import type { NavItem } from './navigation'
+import type { User } from '@/features/users/types/user.types'
 import { SidebarPanel } from './sidebar-panel'
 
 type DesktopSidebarProps = {
   items: NavItem[]
-  currentRole: UserRole
+  user: User
 }
 
-export function Sidebar({ items, currentRole }: DesktopSidebarProps) {
+export function Sidebar({ items, user }: DesktopSidebarProps) {
   return (
     <aside
       className='fixed inset-y-0 left-0 z-30 hidden h-svh w-60 flex-col border-r border-border bg-card shadow-sm md:flex'
@@ -21,7 +21,7 @@ export function Sidebar({ items, currentRole }: DesktopSidebarProps) {
     >
       <SidebarPanel
         items={items}
-        currentRole={currentRole}
+        user={user}
         className='h-full min-h-0 shadow-none'
       />
     </aside>
@@ -32,14 +32,14 @@ type MobileNavDrawerProps = {
   open: boolean
   onClose: () => void
   items: NavItem[]
-  currentRole: UserRole
+  user: User
 }
 
 export function MobileNavDrawer({
   open,
   onClose,
   items,
-  currentRole,
+  user,
 }: MobileNavDrawerProps) {
   return (
     <Dialog open={open} onClose={onClose} className='relative z-50 md:hidden'>
@@ -56,7 +56,7 @@ export function MobileNavDrawer({
           <DialogTitle className='sr-only'>Ana menü</DialogTitle>
           <SidebarPanel
             items={items}
-            currentRole={currentRole}
+            user={user}
             onNavigate={onClose}
             className='h-full min-h-0 shadow-none'
           />

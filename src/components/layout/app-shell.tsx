@@ -1,29 +1,34 @@
 import { useMemo, useState } from 'react'
 import { useAppSelector } from '@/app/hooks'
+import { getNavItemsForRole } from '@/routes'
 import { Menu } from 'lucide-react'
 import { Outlet } from 'react-router-dom'
-import { selectCurrentNavRole } from '@/features/session/session.selectors'
-import { getNavItemsForRole } from './navigation'
+import {
+  selectCurrentUser,
+  selectNavMenuRole,
+} from '@/features/session/session.selectors'
 import { MobileNavDrawer, Sidebar } from './sidebar'
 import { SkipLink } from './skip-link'
 
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const currentNavRole = useAppSelector(selectCurrentNavRole)
-  const navItems = useMemo(
-    () => getNavItemsForRole(currentNavRole),
-    [currentNavRole]
-  )
+  const currentUser = useAppSelector(selectCurrentUser)
+  const navRole = useAppSelector(selectNavMenuRole)
+  const navItems = useMemo(() => getNavItemsForRole(navRole), [navRole])
+
+  if (!currentUser) {
+    return null
+  }
 
   return (
     <div className='relative flex min-h-svh bg-background text-foreground'>
       <SkipLink />
-      <Sidebar items={navItems} currentRole={currentNavRole} />
+      <Sidebar items={navItems} user={currentUser} />
       <MobileNavDrawer
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
         items={navItems}
-        currentRole={currentNavRole}
+        user={currentUser}
       />
       <div className='flex min-w-0 flex-1 flex-col md:pl-60'>
         <header
