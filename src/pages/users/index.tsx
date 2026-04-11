@@ -1,7 +1,10 @@
+import { useDocumentTitle } from '@/hooks/use-document-title'
 import { PageHeader } from '@/components/layout/page-header'
 import { UsersManagementView } from '@/features/users'
 
 export function UsersPage() {
+  useDocumentTitle('Kullanıcı yönetimi')
+
   return (
     <div className='space-y-8'>
       <PageHeader

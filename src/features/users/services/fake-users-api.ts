@@ -39,6 +39,15 @@ function firstSchemaMessage(error: ZodError): string {
   return error.issues[0]?.message ?? 'Girdi doğrulanamadı.'
 }
 
+export async function authenticateByEmail(email: string): Promise<User | null> {
+  await delay()
+  const key = normalizeEmail(email)
+  const found = inMemoryUsers.find((u) => normalizeEmail(u.email) === key)
+  if (!found) return null
+  if (!found.isActive) return null
+  return { ...found, permissions: [...found.permissions] }
+}
+
 function filterUsers(
   list: User[],
   search: string,

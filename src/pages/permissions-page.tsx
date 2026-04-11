@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '@/hooks/use-document-title'
 import {
   Card,
   CardContent,
@@ -8,6 +9,8 @@ import {
 import { PageHeader } from '@/components/layout/page-header'
 
 export function PermissionsPage() {
+  useDocumentTitle('İzinler')
+
   return (
     <div className='space-y-8'>
       <PageHeader

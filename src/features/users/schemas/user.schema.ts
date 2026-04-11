@@ -1,7 +1,13 @@
 import { z } from 'zod'
-import { USER_PERMISSIONS, USER_ROLES } from '../types/user.types'
+import {
+  REGISTRATION_ROLES,
+  USER_PERMISSIONS,
+  USER_ROLES,
+} from '../types/user.types'
 
 export const userRoleSchema = z.enum(USER_ROLES)
+
+export const registrationRoleSchema = z.enum(REGISTRATION_ROLES)
 
 export const userPermissionSchema = z.enum(USER_PERMISSIONS)
 
