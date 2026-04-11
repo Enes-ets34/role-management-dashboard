@@ -86,7 +86,11 @@ export const deleteUser = createAsyncThunk<
 export const usersSlice = createSlice({
   name: 'users',
   initialState,
-  reducers: {},
+  reducers: {
+    clearUsersError(state) {
+      state.error = null
+    },
+  },
   extraReducers(builder) {
     builder
       .addCase(fetchUsers.pending, (state) => {
@@ -147,4 +151,5 @@ export const usersSlice = createSlice({
   },
 })
 
+export const { clearUsersError } = usersSlice.actions
 export const usersReducer = usersSlice.reducer

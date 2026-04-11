@@ -1,18 +1,31 @@
-import { UsersPage } from '../pages/users'
+import { ActivityPage } from '@/pages/activity-page'
+import { DashboardPage } from '@/pages/dashboard-page'
+import { PermissionsPage } from '@/pages/permissions-page'
+import { UsersPage } from '@/pages/users'
+import { ProtectedRoute } from '@/routes/protected-route'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { AppShell } from '@/components/layout/app-shell'
 
 export default function App() {
   return (
-    <div className='min-h-svh bg-background text-foreground'>
-      <header className='border-b border-border bg-card px-6 py-4 shadow-sm'>
-        <h1 className='text-xl font-semibold tracking-tight text-primary'>
-          Kullanıcı yönetimi
-        </h1>
-        <p className='mt-0.5 text-sm text-secondary'>Rol ve izin paneli</p>
-      </header>
-
-      <main className='container py-8'>
-        <UsersPage />
-      </main>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route
+          path='/'
+          element={
+            <ProtectedRoute>
+              <AppShell />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Navigate to='/dashboard' replace />} />
+          <Route path='dashboard' element={<DashboardPage />} />
+          <Route path='users' element={<UsersPage />} />
+          <Route path='permissions' element={<PermissionsPage />} />
+          <Route path='activity' element={<ActivityPage />} />
+        </Route>
+        <Route path='*' element={<Navigate to='/dashboard' replace />} />
+      </Routes>
+    </BrowserRouter>
   )
 }

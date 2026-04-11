@@ -9,6 +9,7 @@ export const newUserInputSchema = z.object({
   name: z
     .string()
     .trim()
+    .min(1, { message: 'İsim zorunludur.' })
     .min(2, { message: 'İsim en az 2 karakter olmalıdır.' }),
   role: userRoleSchema,
   permissions: z

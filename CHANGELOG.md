@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.4.0 - UI system & dashboard foundation (2026-04-11)
+
+- Added reusable UI component system
+- Implemented reusable data table, toolbar and pagination components
+- Added application shell with sidebar navigation and route layout
+- Added React Router structure with protected route skeleton
+- Implemented users dashboard base screen and shared layout components
+- Added accessibility improvements for form controls and table interactions
+- Added responsive sidebar groundwork for future mobile support
+- Improved form component API with label, error and hint support
+- Established consistent dashboard design system and spacing rules
+
 ## v0.3.0 - Users domain foundation (2026-04-11)
 
 - Added users domain types and mock data
