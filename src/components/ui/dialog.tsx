@@ -52,11 +52,11 @@ export function Dialog({
         <DialogPanel
           transition
           className={cn(
-            'w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-lg data-[closed]:scale-95 data-[closed]:opacity-0 data-[enter]:duration-200 data-[leave]:duration-150',
+            'flex max-h-[min(90dvh,calc(100vh-2rem))] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-border bg-card p-6 shadow-lg data-[closed]:scale-95 data-[closed]:opacity-0 data-[enter]:duration-200 data-[leave]:duration-150',
             className
           )}
         >
-          <div className='flex items-start justify-between gap-4'>
+          <div className='flex shrink-0 items-start justify-between gap-4'>
             <div className='min-w-0 space-y-1'>
               <DialogTitle
                 id={titleId}
@@ -84,7 +84,14 @@ export function Dialog({
               <X className='h-4 w-4' aria-hidden />
             </Button>
           </div>
-          <div className={cn(description ? 'mt-4' : 'mt-2')}>{children}</div>
+          <div
+            className={cn(
+              'min-h-0 flex-1 overflow-y-auto overscroll-y-contain',
+              description ? 'mt-4' : 'mt-2'
+            )}
+          >
+            {children}
+          </div>
         </DialogPanel>
       </div>
     </HeadlessDialog>

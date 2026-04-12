@@ -21,9 +21,22 @@ export function FormActions({
 }: FormActionsProps) {
   if (variant === 'modal') {
     return (
-      <div className={cn('flex justify-end gap-2 pt-2', className)}>
-        {secondary}
-        <Button type='submit' disabled={isSubmitting}>
+      <div
+        className={cn(
+          'flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end',
+          className
+        )}
+      >
+        {secondary ? (
+          <span className='[&>button]:w-full sm:[&>button]:w-auto'>
+            {secondary}
+          </span>
+        ) : null}
+        <Button
+          type='submit'
+          className='w-full sm:w-auto'
+          disabled={isSubmitting}
+        >
           {isSubmitting ? submittingLabel : submitLabel}
         </Button>
       </div>

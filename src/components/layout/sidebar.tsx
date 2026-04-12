@@ -51,7 +51,7 @@ export function MobileNavDrawer({
         <DialogPanel
           id='mobile-navigation-dialog'
           transition
-          className='flex h-full w-[15rem] max-w-[min(100vw,15rem)] flex-col border-r border-border bg-card shadow-lg duration-300 ease-in-out data-[closed]:-translate-x-full data-[closed]:opacity-0'
+          className='flex h-full w-[min(18rem,calc(100vw-1rem))] max-w-[calc(100vw-1rem)] flex-col border-r border-border bg-card shadow-lg duration-300 ease-in-out data-[closed]:-translate-x-full data-[closed]:opacity-0'
         >
           <DialogTitle className='sr-only'>Ana menü</DialogTitle>
           <SidebarPanel

@@ -18,23 +18,55 @@ export const USER_PERMISSIONS = [
 ] as const
 export type UserPermission = (typeof USER_PERMISSIONS)[number]
 
+export const USER_GENDERS = ['Male', 'Female', 'Other'] as const
+export type UserGender = (typeof USER_GENDERS)[number]
+
+export const USER_GENDER: { [K in UserGender]: K } = {
+  Male: 'Male',
+  Female: 'Female',
+  Other: 'Other',
+}
+
+export const USER_GENDER_LABELS: Record<UserGender, string> = {
+  Male: 'Erkek',
+  Female: 'Kadın',
+  Other: 'Diğer',
+}
+
+export const USER_ACCOUNT_STATUSES = ['active', 'inactive'] as const
+export type UserAccountStatus = (typeof USER_ACCOUNT_STATUSES)[number]
+
+export const USER_ACCOUNT_STATUS: { [K in UserAccountStatus]: K } = {
+  active: 'active',
+  inactive: 'inactive',
+}
+
 export interface User {
   id: string
   name: string
   email: string
   role: UserRole
-  isActive: boolean
+  status: UserAccountStatus
+  age?: number
+  gender?: UserGender
+  department?: string
   lastLoginAt?: string
+  lastVisitAt?: string
   permissions: UserPermission[]
 }
 
-export type NewUserInput = Omit<User, 'id' | 'lastLoginAt'>
+export type NewUserInput = Omit<User, 'id' | 'lastLoginAt' | 'lastVisitAt'>
 
 export type ListUsersParams = {
   page?: number
   pageSize?: number
   search?: string
-  role?: UserRole | 'all'
+  roles?: UserRole[]
+  statuses?: UserAccountStatus[]
+  genders?: UserGender[]
+  department?: string | 'all'
+  ageMin?: number
+  ageMax?: number
 }
 
 export type ListUsersResult = {

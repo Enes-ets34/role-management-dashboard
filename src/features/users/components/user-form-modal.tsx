@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { FormProvider } from 'react-hook-form'
+import { FormProvider, type DefaultValues } from 'react-hook-form'
 import { useZodForm } from '@/hooks/use-zod-form'
 import { Button } from '@/components/ui/button'
 import { ConfigFormFields } from '@/components/ui/config-form-fields'
@@ -8,7 +8,10 @@ import { FormActions } from '@/components/ui/form-actions'
 import { FormSection } from '@/components/ui/form-section'
 import { createNewUserFormFields } from '@/features/users/form-configs/new-user.fields'
 import { newUserInputSchema } from '@/features/users/schemas/user.schema'
-import type { NewUserInput } from '@/features/users/types/user.types'
+import {
+  USER_ACCOUNT_STATUS,
+  type NewUserInput,
+} from '@/features/users/types/user.types'
 
 export type UserFormModalProps = {
   open: boolean
@@ -26,9 +29,12 @@ export function UserFormModal({ open, onClose, onSubmit }: UserFormModalProps) {
     name: '',
     email: '',
     role: 'Patient',
-    isActive: true,
+    status: USER_ACCOUNT_STATUS.active,
+    age: undefined,
+    gender: '',
+    department: '',
     permissions: [],
-  })
+  } as unknown as DefaultValues<NewUserInput>)
 
   const { handleSubmit, reset, formState } = methods
 

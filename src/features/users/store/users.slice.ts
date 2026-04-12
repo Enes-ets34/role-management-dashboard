@@ -4,7 +4,9 @@ import type {
   ListUsersParams,
   NewUserInput,
   User,
+  UserAccountStatus,
   UserDirectorySummary,
+  UserGender,
   UserRole,
 } from '../types/user.types'
 
@@ -14,7 +16,12 @@ export type UsersListState = {
   page: number
   pageSize: number
   appliedSearch: string
-  appliedRole: UserRole | 'all'
+  appliedRoles: UserRole[]
+  appliedStatuses: UserAccountStatus[]
+  appliedGenders: UserGender[]
+  appliedDepartment: string | 'all'
+  appliedAgeMin?: number
+  appliedAgeMax?: number
 }
 
 export interface UsersState {
@@ -33,7 +40,12 @@ const emptyList = (): UsersListState => ({
   page: 1,
   pageSize: 5,
   appliedSearch: '',
-  appliedRole: 'all',
+  appliedRoles: [],
+  appliedStatuses: [],
+  appliedGenders: [],
+  appliedDepartment: 'all',
+  appliedAgeMin: undefined,
+  appliedAgeMax: undefined,
 })
 
 const initialState: UsersState = {
@@ -153,7 +165,15 @@ export const usersSlice = createSlice({
           page: list.page,
           pageSize: list.pageSize,
           appliedSearch: p.search ?? '',
-          appliedRole: p.role ?? 'all',
+          appliedRoles: p.roles ? [...p.roles] : [],
+          appliedStatuses: p.statuses ? [...p.statuses] : [],
+          appliedGenders: p.genders ? [...p.genders] : [],
+          appliedDepartment:
+            p.department === undefined || p.department === ''
+              ? 'all'
+              : p.department,
+          appliedAgeMin: p.ageMin,
+          appliedAgeMax: p.ageMax,
         }
         state.summary = summary
       })

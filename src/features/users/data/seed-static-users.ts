@@ -1,4 +1,8 @@
-import type { User } from '../types/user.types'
+import {
+  USER_ACCOUNT_STATUS,
+  USER_GENDER,
+  type User,
+} from '../types/user.types'
 
 export const staticSeedUsers: User[] = [
   {
@@ -6,8 +10,12 @@ export const staticSeedUsers: User[] = [
     name: 'Ayşe Yılmaz',
     email: 'ayse.yilmaz@kurum.demo',
     role: 'Admin',
-    isActive: true,
+    status: USER_ACCOUNT_STATUS.active,
+    age: 42,
+    gender: USER_GENDER.Female,
+    department: 'Yönetim',
     lastLoginAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
+    lastVisitAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 4).toISOString(),
     permissions: ['read', 'write', 'delete', 'manage_users'],
   },
   {
@@ -15,8 +23,12 @@ export const staticSeedUsers: User[] = [
     name: 'Mehmet Kaya',
     email: 'mehmet.kaya@kurum.demo',
     role: 'Doctor',
-    isActive: true,
+    status: USER_ACCOUNT_STATUS.active,
+    age: 38,
+    gender: USER_GENDER.Male,
+    department: 'Kardiyoloji',
     lastLoginAt: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString(),
+    lastVisitAt: new Date(Date.now() - 1000 * 60 * 60 * 12).toISOString(),
     permissions: ['read', 'write'],
   },
   {
@@ -24,8 +36,12 @@ export const staticSeedUsers: User[] = [
     name: 'Can Arslan',
     email: 'can.arslan@kurum.demo',
     role: 'Patient',
-    isActive: true,
+    status: USER_ACCOUNT_STATUS.active,
+    age: 29,
+    gender: USER_GENDER.Male,
+    department: 'Poliklinik',
     lastLoginAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString(),
+    lastVisitAt: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(),
     permissions: ['read'],
   },
 ]

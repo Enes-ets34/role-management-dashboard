@@ -6,6 +6,7 @@ export type PrimitiveFieldType =
   | 'text'
   | 'email'
   | 'password'
+  | 'number'
   | 'select'
   | 'checkbox'
 
@@ -17,12 +18,12 @@ export const FIELD_TYPE: { [K in FieldTypeTag]: K } = {
   text: 'text',
   email: 'email',
   password: 'password',
+  number: 'number',
   select: 'select',
   checkbox: 'checkbox',
   permissionGroup: 'permissionGroup',
 }
 
-/** İzin satırı DOM id soneki (`…-perm-…`). */
 export const FIELD_DOM_ID = {
   permissionPrefix: 'perm',
 } as const
@@ -66,6 +67,20 @@ export type PasswordFieldConfig<T extends FieldValues> = {
   assignInputRef?: RefObject<HTMLInputElement | null>
 }
 
+export type NumberFieldConfig<T extends FieldValues> = {
+  type: 'number'
+  name: FieldPath<T>
+  label: string
+  hint?: string
+  required?: boolean
+  hideLabel?: boolean
+  disabled?: boolean
+  className?: string
+  min?: number
+  max?: number
+  step?: number | 'any'
+}
+
 export type SelectFieldConfig<T extends FieldValues> = {
   type: 'select'
   name: FieldPath<T>
@@ -101,6 +116,7 @@ export type FieldConfig<T extends FieldValues> =
   | TextFieldConfig<T>
   | EmailFieldConfig<T>
   | PasswordFieldConfig<T>
+  | NumberFieldConfig<T>
   | SelectFieldConfig<T>
   | CheckboxFieldConfig<T>
   | PermissionGroupFieldConfig<T>

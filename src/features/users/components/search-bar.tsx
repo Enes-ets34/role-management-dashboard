@@ -8,6 +8,7 @@ export type SearchBarProps = {
   onChange: (value: string) => void
   placeholder?: string
   className?: string
+  inputClassName?: string
   disabled?: boolean
 }
 
@@ -17,6 +18,7 @@ export function SearchBar({
   onChange,
   placeholder = 'İsme göre ara…',
   className,
+  inputClassName,
   disabled,
 }: SearchBarProps) {
   const handle = (e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value)
@@ -38,7 +40,10 @@ export function SearchBar({
         placeholder={placeholder}
         autoComplete='off'
         disabled={disabled}
-        className='h-10 w-full rounded-xl border border-input bg-background py-2 pl-10 pr-3 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50'
+        className={cn(
+          'h-10 w-full rounded-xl border border-input bg-background py-2 pl-10 pr-3 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+          inputClassName
+        )}
       />
     </div>
   )

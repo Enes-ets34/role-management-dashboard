@@ -1,8 +1,11 @@
 import { faker } from '@faker-js/faker'
 import {
+  USER_ACCOUNT_STATUS,
   USER_PERMISSIONS,
   USER_ROLES,
   type User,
+  type UserAccountStatus,
+  type UserGender,
   type UserPermission,
   type UserRole,
 } from '../types/user.types'
@@ -10,9 +13,26 @@ import { staticSeedUsers } from './seed-static-users'
 
 faker.seed(42_424)
 
-const FAKER_USER_COUNT = 42
+const FAKER_USER_COUNT = 1250
 
 const ROLES: UserRole[] = [...USER_ROLES]
+
+export const HEALTHCARE_DEPARTMENT_POOL = [
+  'Acil Servis',
+  'Kardiyoloji',
+  'Nöroloji',
+  'Ortopedi',
+  'Pediatri',
+  'Poliklinik',
+  'Radyoloji',
+  'Laboratuvar',
+  'Yönetim',
+  'Eczane',
+] as const
+
+const DEPARTMENTS = HEALTHCARE_DEPARTMENT_POOL
+
+const GENDERS: UserGender[] = ['Male', 'Female', 'Other']
 
 function randomPermissions(role: UserRole): UserPermission[] {
   const pool = [...USER_PERMISSIONS]
@@ -31,11 +51,18 @@ function randomPermissions(role: UserRole): UserPermission[] {
   return [...pool]
 }
 
+function randomStatus(): UserAccountStatus {
+  return faker.datatype.boolean({ probability: 0.88 })
+    ? USER_ACCOUNT_STATUS.active
+    : USER_ACCOUNT_STATUS.inactive
+}
+
 function buildFakerUser(): User {
   const role = faker.helpers.arrayElement(ROLES)
   const first = faker.person.firstName()
   const last = faker.person.lastName()
   const hasLogin = faker.datatype.boolean({ probability: 0.78 })
+  const hasVisit = faker.datatype.boolean({ probability: 0.72 })
 
   return {
     id: faker.string.uuid(),
@@ -44,9 +71,15 @@ function buildFakerUser(): User {
       .email({ firstName: first, lastName: last })
       .toLowerCase(),
     role,
-    isActive: faker.datatype.boolean({ probability: 0.88 }),
+    status: randomStatus(),
+    age: faker.number.int({ min: 18, max: 85 }),
+    gender: faker.helpers.arrayElement(GENDERS),
+    department: faker.helpers.arrayElement([...DEPARTMENTS]),
     lastLoginAt: hasLogin
       ? faker.date.recent({ days: 28 }).toISOString()
+      : undefined,
+    lastVisitAt: hasVisit
+      ? faker.date.recent({ days: 90 }).toISOString()
       : undefined,
     permissions: randomPermissions(role),
   }
