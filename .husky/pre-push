@@ -9,6 +9,9 @@ pnpm build
 echo "🔍 Running lint checks..."
 pnpm lint
 
+echo "🧪 Running tests..."
+pnpm test
+
 echo "🎨 Running format checks..."
 pnpm format:check
 

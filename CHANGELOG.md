@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.10.0 - Tests, CI & quality gates (2026-04-12)
+
+- Vitest with jsdom, React Testing Library, jest-dom matchers, and user-event for realistic interaction tests
+- Shared test setup with DOM cleanup after each run and a `matchMedia` stub for responsive hooks in jsdom
+- User add-modal tests: empty submit shows validation, duplicate email surfaces the business error, valid submit calls the handler
+- Users management view tests: name search narrows rows, role facet filters the list, empty search shows the no-results state
+- `pnpm` scripts for `test`, `test:watch`, `test:ui`, and `typecheck` (`tsc -b --noEmit`)
+- GitHub Actions CI runs lint, format check, typecheck, tests, then production build; failing tests block the pipeline
+- Husky pre-commit keeps lint-staged; pre-push runs automated tests (and related checks) before the remote receives the push
+
 ## v0.9.0 - Role-based dashboard & user list access (2026-04-12)
 
 - Summary screen depends on who is signed in: full directory stats for admins, a personal profile view for patients, and a lean view for doctors with patient totals and their own account details
