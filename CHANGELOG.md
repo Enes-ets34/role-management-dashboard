@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.12.0 - Vercel production & docs (2026-04-12)
+
+- Added `vercel.json` with a catch-all rewrite so client-side routes (e.g. `/users`) resolve correctly on static hosting
+- Documented the **live** deployment at [role-management-dashboard.vercel.app](https://role-management-dashboard.vercel.app) in the README with demo badges and an explicit demo link
+- README front matter adds shield badges (live demo, Vite, TypeScript) plus a direct **Live Demo** link under the title for one-click access to production
+
 ## v0.11.0 - Dockerization & deployment readiness (2026-04-12)
 
 - Added multi-stage Dockerfile for production-ready containerized builds
