@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useAppDispatch } from '@/app/hooks'
-import { fetchUsers } from '@/features/users/store/users.slice'
+import { toast } from '@/lib/toast'
+import { unwrapErrorMessage } from '@/lib/utils'
+import { clearUsersError, fetchUsers } from '@/features/users/store/users.slice'
 import type { ListUsersParams } from '@/features/users/types/user.types'
 
 type UseUsersListFetchOptions = {
@@ -27,6 +29,9 @@ export function useUsersListFetch(
           onServerPageRef.current?.(res.list.page)
         }
       })
-      .catch(() => {})
+      .catch((e) => {
+        toast.error(unwrapErrorMessage(e, 'Liste yüklenemedi'))
+        dispatch(clearUsersError())
+      })
   }, [dispatch, listParams])
 }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useAppDispatch } from '@/app/hooks'
 import { ROUTES } from '@/routes'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { toast } from '@/lib/toast'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import {
   Card,
@@ -15,6 +16,7 @@ import { FormActions } from '@/components/ui/form-actions'
 import { AuthLayout } from '@/components/layout/auth-layout'
 import { loginSuccess } from '@/features/session/session.slice'
 import { LOGIN_FORM_FIELDS } from '@/features/users/form-configs/login.fields'
+import { normalizeLoginFormValues } from '@/features/users/lib/normalize-auth-forms'
 import {
   loginFormSchema,
   type LoginFormValues,
@@ -31,22 +33,27 @@ export function LoginPage() {
 
   const [rootError, setRootError] = useState<string | null>(null)
 
-  const handleLogin = async (data: LoginFormValues) => {
+  const handleLogin = async (raw: LoginFormValues) => {
     setRootError(null)
+    const data = normalizeLoginFormValues(raw)
     try {
       const user = await authenticateByEmail(data.email)
       if (!user) {
-        setRootError(
+        const msg =
           'Bu e-posta ile kayıtlı aktif kullanıcı yok. Demo: ayse.yilmaz@kurum.demo (Yönetici), mehmet.kaya@kurum.demo (Doktor), can.arslan@kurum.demo (Hasta)'
-        )
+        setRootError(msg)
+        toast.error('Giriş başarısız', { description: msg })
         return
       }
       dispatch(loginSuccess(user))
+      toast.success('Giriş başarılı', { description: 'Yönlendiriliyorsunuz.' })
       navigate(from && from !== ROUTES.LOGIN ? from : ROUTES.DASHBOARD, {
         replace: true,
       })
     } catch {
-      setRootError('Giriş yapılamadı. Tekrar deneyin.')
+      const msg = 'Giriş yapılamadı. Tekrar deneyin.'
+      setRootError(msg)
+      toast.error(msg)
     }
   }
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.8.0 - Toasts, badges, toolbar & auth polish (2026-04-14)
+
+- Notifications use clearer colors and readable text, aligned with the rest of the app
+- Badges use simple, reusable status names; colored badges keep correct borders instead of turning gray
+- Filter chips and role or status badges are easier to tell apart at a glance
+- Role names stay consistent in Turkish across the sidebar, lists, filters, and forms
+- The main users toolbar row sits in its own card; detailed filters stay in a separate panel below
+- Login and sign-up trim spaces from email and name before sending data
+
 ## v0.7.0 - List polish & i18n (2026-04-13)
 
 - List table framed with a clear outer edge, row dividers on every line, and slightly roomier cells for a cleaner read
@@ -7,7 +16,6 @@
 - Selection checkboxes stay fixed on the left while the rest of the list scrolls sideways
 - Choice menus open as floating layers so they no longer stretch the list or modal height
 - Pagination page text stays on a single line on small screens
-- Badge outlines use visible tinted borders on all variants
 - Role labels in Turkish everywhere the list, filters, summaries, and editors show a role
 - Age filters wait briefly after typing before refetching; allowed range is 0–120
 - Text field corners slightly tightened to match the rest of the form controls

@@ -11,3 +11,12 @@ export function mergeAriaDescribedBy(
   const s = parts.filter(Boolean).join(' ').trim()
   return s || undefined
 }
+
+export function unwrapErrorMessage(
+  error: unknown,
+  fallback = 'Bir hata oluştu'
+): string {
+  if (typeof error === 'string') return error
+  if (error instanceof Error) return error.message
+  return fallback
+}

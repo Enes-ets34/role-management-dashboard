@@ -1,14 +1,9 @@
 import type { FieldConfig } from '@/components/ui/form.types'
+import { userRoleSelectOptions } from '@/features/users/lib/user-role-label'
 import type { RegisterFormValues } from '@/features/users/schemas/register.schema'
-import {
-  REGISTRATION_ROLES,
-  USER_ROLE_LABELS,
-} from '@/features/users/types/user.types'
+import { REGISTRATION_ROLES } from '@/features/users/types/user.types'
 
-const roleOptions = REGISTRATION_ROLES.map((r) => ({
-  value: r,
-  label: USER_ROLE_LABELS[r],
-}))
+const roleOptions = userRoleSelectOptions(REGISTRATION_ROLES)
 
 export const REGISTER_FORM_FIELDS: FieldConfig<RegisterFormValues>[] = [
   {
