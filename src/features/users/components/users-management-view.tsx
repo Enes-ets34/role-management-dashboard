@@ -43,6 +43,7 @@ import {
   USER_ACCOUNT_STATUS,
   USER_ACCOUNT_STATUSES,
   USER_GENDERS,
+  USER_ROLE_LABELS,
   USER_ROLES,
   type ListUsersParams,
   type NewUserInput,
@@ -59,6 +60,8 @@ import { UsersTable } from './users-table'
 import { UsersToolbar } from './users-toolbar'
 
 const SEARCH_DEBOUNCE_MS = 300
+const AGE_FILTER_DEBOUNCE_MS = 300
+const AGE_FILTER_MAX = 120
 
 function parseOptionalAgeInput(raw: string): number | undefined {
   const t = raw.trim()
@@ -66,6 +69,11 @@ function parseOptionalAgeInput(raw: string): number | undefined {
   const n = Number(t)
   if (!Number.isFinite(n)) return undefined
   return Math.trunc(n)
+}
+
+function clampAgeFilter(n: number | undefined): number | undefined {
+  if (n == null) return undefined
+  return Math.max(0, Math.min(AGE_FILTER_MAX, n))
 }
 
 export function UsersManagementView() {
@@ -89,6 +97,8 @@ export function UsersManagementView() {
   const [departmentFilter, setDepartmentFilter] = useState<string>('all')
   const [ageMinStr, setAgeMinStr] = useState('')
   const [ageMaxStr, setAgeMaxStr] = useState('')
+  const debouncedAgeMinStr = useDebounce(ageMinStr, AGE_FILTER_DEBOUNCE_MS)
+  const debouncedAgeMaxStr = useDebounce(ageMaxStr, AGE_FILTER_DEBOUNCE_MS)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState<number>(
     USERS_LIST_VIEW_PAGINATION.defaultPageSize
@@ -102,8 +112,8 @@ export function UsersManagementView() {
       ? null
       : (users.find((u) => u.id === detailUserId) ?? null)
 
-  const ageMinParam = parseOptionalAgeInput(ageMinStr)
-  const ageMaxParam = parseOptionalAgeInput(ageMaxStr)
+  const ageMinParam = clampAgeFilter(parseOptionalAgeInput(debouncedAgeMinStr))
+  const ageMaxParam = clampAgeFilter(parseOptionalAgeInput(debouncedAgeMaxStr))
 
   const listParams: ListUsersParams = useMemo(
     () => ({
@@ -151,8 +161,8 @@ export function UsersManagementView() {
         selectedStatuses.join(','),
         selectedGenders.join(','),
         departmentFilter,
-        ageMinStr,
-        ageMaxStr,
+        debouncedAgeMinStr,
+        debouncedAgeMaxStr,
       ].join('|'),
     [
       debouncedSearch,
@@ -160,8 +170,8 @@ export function UsersManagementView() {
       selectedStatuses,
       selectedGenders,
       departmentFilter,
-      ageMinStr,
-      ageMaxStr,
+      debouncedAgeMinStr,
+      debouncedAgeMaxStr,
     ]
   )
 
@@ -276,7 +286,10 @@ export function UsersManagementView() {
         {
           id: 'role',
           title: 'Rol',
-          options: USER_ROLES.map((r) => ({ value: r, label: r })),
+          options: USER_ROLES.map((r) => ({
+            value: r,
+            label: USER_ROLE_LABELS[r],
+          })),
           selectedValues: selectedRoles,
           onSelectedValuesChange: (v) => setSelectedRoles(v.filter(isRole)),
           counts: roleCounts,
@@ -373,7 +386,7 @@ export function UsersManagementView() {
               description='Arama veya filtre kriterlerinizi değiştirmeyi deneyin.'
             />
           ) : hasListRows ? (
-            <div className='relative min-h-[10rem]'>
+            <div className='relative min-h-[10rem] p-4'>
               <DataTableLoadingOverlay
                 show={fetchLoading && (listTotal > 0 || users.length > 0)}
               />

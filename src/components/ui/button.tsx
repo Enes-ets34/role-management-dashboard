@@ -16,7 +16,7 @@ const variants = {
 
 const sizes = {
   sm: 'h-9 px-3 text-sm rounded-md',
-  md: 'h-10 px-4 text-sm rounded-xl',
+  md: 'h-10 px-4 text-sm rounded-md',
   lg: 'h-11 px-5 text-sm rounded-xl',
   icon: 'h-8 w-8 shrink-0 rounded-md p-0',
 } as const

@@ -7,7 +7,13 @@ export const USER_ROLE: { [K in UserRole]: K } = {
   Patient: 'Patient',
 }
 
-export const REGISTRATION_ROLES = ['Doctor', 'Patient'] as const
+export const USER_ROLE_LABELS: Record<UserRole, string> = {
+  Admin: 'Yönetici',
+  Doctor: 'Doktor',
+  Patient: 'Hasta',
+}
+
+export const REGISTRATION_ROLES = [USER_ROLE.Doctor, USER_ROLE.Patient] as const
 export type RegistrationRole = (typeof REGISTRATION_ROLES)[number]
 
 export const USER_PERMISSIONS = [

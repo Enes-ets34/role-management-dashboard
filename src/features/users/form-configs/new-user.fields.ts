@@ -5,6 +5,7 @@ import {
   USER_GENDERS,
   USER_GENDER_LABELS,
   USER_PERMISSIONS,
+  USER_ROLE_LABELS,
   USER_ROLES,
   type NewUserInput,
   type UserAccountStatus,
@@ -18,7 +19,10 @@ const PERM_LABELS: Record<UserPermission, string> = {
   manage_users: 'Kullanıcı yönetimi',
 }
 
-const roleOptions = USER_ROLES.map((r) => ({ value: r, label: r }))
+const roleOptions = USER_ROLES.map((r) => ({
+  value: r,
+  label: USER_ROLE_LABELS[r],
+}))
 
 const STATUS_LABELS: Record<UserAccountStatus, string> = {
   active: 'Aktif',

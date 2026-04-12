@@ -58,8 +58,8 @@ export function DataTablePagination({
             : `${start}–${end} / ${totalItems} kayıt`}
           <span className='sr-only'>{` Sayfa ${safePage} / ${totalPages}.`}</span>
         </p>
-        <p className='text-center text-sm font-medium text-muted-foreground sm:hidden'>
-          Sayfa {safePage} / {totalPages}
+        <p className='whitespace-nowrap text-center text-sm font-medium tabular-nums text-muted-foreground sm:hidden'>
+          {`Sayfa ${safePage} / ${totalPages}`}
         </p>
         {onPageSizeChange ? (
           <div className='flex items-center justify-center gap-2 sm:justify-end'>
@@ -82,11 +82,11 @@ export function DataTablePagination({
         ) : null}
       </div>
 
-      <div className='flex flex-col items-center gap-3 sm:flex-row sm:gap-6'>
-        <p className='hidden text-sm font-medium text-muted-foreground lg:block'>
-          Sayfa {safePage} / {totalPages}
+      <div className='flex flex-col items-center gap-3 sm:flex-row sm:flex-nowrap sm:gap-6'>
+        <p className='hidden shrink-0 whitespace-nowrap text-sm font-medium tabular-nums text-muted-foreground lg:block'>
+          {`Sayfa ${safePage} / ${totalPages}`}
         </p>
-        <div className='flex items-center gap-1 sm:gap-2'>
+        <div className='flex min-w-0 shrink items-center gap-1 sm:gap-2'>
           <Button
             type='button'
             variant='outline'

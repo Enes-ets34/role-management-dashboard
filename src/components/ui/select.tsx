@@ -93,8 +93,10 @@ export function Select<T extends string>({
             />
           </ListboxButton>
           <ListboxOptions
+            anchor='bottom start'
+            transition
             className={cn(
-              'absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-xl border border-border bg-popover p-1 shadow-lg focus:outline-none',
+              'z-[100] max-h-60 w-[var(--button-width)] overflow-auto rounded-xl border border-border bg-popover p-1 shadow-lg outline-none [--anchor-gap:0.25rem]',
               'data-[closed]:opacity-0 data-[enter]:transition data-[enter]:duration-100 data-[leave]:duration-75'
             )}
           >

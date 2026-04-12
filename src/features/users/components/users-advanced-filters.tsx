@@ -54,9 +54,10 @@ export function UsersAdvancedFilters({
                 id='user-filter-age-min'
                 label='Yaş min'
                 type='number'
+                className='!mt-0 h-8'
                 inputMode='numeric'
                 min={0}
-                max={130}
+                max={120}
                 value={ageMin}
                 onChange={(e) => onAgeMinChange(e.target.value)}
                 disabled={disabled}
@@ -72,7 +73,8 @@ export function UsersAdvancedFilters({
                 type='number'
                 inputMode='numeric'
                 min={0}
-                max={130}
+                className='!mt-0 h-8'
+                max={120}
                 value={ageMax}
                 onChange={(e) => onAgeMaxChange(e.target.value)}
                 disabled={disabled}
@@ -82,7 +84,7 @@ export function UsersAdvancedFilters({
               />
             </div>
           </div>
-          <p className='text-xs text-muted-foreground'>{ageHint}</p>
+          <p className='mt-[2px] text-xs text-muted-foreground'>{ageHint}</p>
         </div>
       </div>
     </div>

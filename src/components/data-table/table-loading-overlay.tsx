@@ -20,7 +20,7 @@ export function DataTableLoadingOverlay({
       aria-live='polite'
       aria-busy='true'
       className={cn(
-        'bg-background/55 pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-md backdrop-blur-[1px]',
+        'bg-background/55 pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-lg backdrop-blur-[1px]',
         className
       )}
     >
