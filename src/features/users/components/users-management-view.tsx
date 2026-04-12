@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '@/app/hooks'
+import { toast } from '@/lib/toast'
+import { unwrapErrorMessage } from '@/lib/utils'
 import { useDebounce } from '@/hooks/use-debounce'
 import { useResetPageOnDeps } from '@/hooks/use-reset-page-on-deps'
 import { useUsersListFetch } from '@/hooks/use-users-list-fetch'
@@ -22,6 +24,7 @@ import {
 } from '@/components/data-table'
 import { USERS_LIST_VIEW_PAGINATION } from '../config/users-list-view.config'
 import { HEALTHCARE_DEPARTMENT_POOL } from '../data/generate-users'
+import { userRoleSelectOptions } from '../lib/user-role-label'
 import {
   selectDistinctUserDepartmentsInList,
   selectUserDirectorySummary,
@@ -43,7 +46,6 @@ import {
   USER_ACCOUNT_STATUS,
   USER_ACCOUNT_STATUSES,
   USER_GENDERS,
-  USER_ROLE_LABELS,
   USER_ROLES,
   type ListUsersParams,
   type NewUserInput,
@@ -206,12 +208,22 @@ export function UsersManagementView() {
 
   const handleBulkDeleteSelected = useCallback(async () => {
     const ids = [...selectedUserIds]
-    for (const id of ids) {
-      await dispatch(deleteUser(id)).unwrap()
-      if (detailUserId === id) setDetailUserId(null)
+    try {
+      for (const id of ids) {
+        await dispatch(deleteUser(id)).unwrap()
+        if (detailUserId === id) setDetailUserId(null)
+      }
+      setSelectedUserIds([])
+      void dispatch(fetchUsers(listParams))
+      toast.success(
+        ids.length === 1
+          ? 'Kullanıcı silindi'
+          : `${ids.length} kullanıcı silindi`
+      )
+    } catch (e) {
+      toast.error(unwrapErrorMessage(e, 'Silme işlemi tamamlanamadı'))
+      dispatch(clearUsersError())
     }
-    setSelectedUserIds([])
-    void dispatch(fetchUsers(listParams))
   }, [selectedUserIds, dispatch, detailUserId, listParams])
 
   const systemEmpty =
@@ -286,10 +298,7 @@ export function UsersManagementView() {
         {
           id: 'role',
           title: 'Rol',
-          options: USER_ROLES.map((r) => ({
-            value: r,
-            label: USER_ROLE_LABELS[r],
-          })),
+          options: userRoleSelectOptions(USER_ROLES),
           selectedValues: selectedRoles,
           onSelectedValuesChange: (v) => setSelectedRoles(v.filter(isRole)),
           counts: roleCounts,
@@ -397,14 +406,26 @@ export function UsersManagementView() {
                 onSelectedRowIdsChange={setSelectedUserIds}
                 onViewUser={(u) => setDetailUserId(u.id)}
                 onRoleChange={async (id, role: UserRole) => {
-                  await dispatch(updateUserRole({ id, role })).unwrap()
-                  refetchList()
+                  try {
+                    await dispatch(updateUserRole({ id, role })).unwrap()
+                    refetchList()
+                    toast.success('Rol güncellendi')
+                  } catch (e) {
+                    toast.error(unwrapErrorMessage(e, 'Rol güncellenemedi'))
+                    dispatch(clearUsersError())
+                  }
                 }}
                 onDelete={async (id) => {
-                  await dispatch(deleteUser(id)).unwrap()
-                  if (detailUserId === id) setDetailUserId(null)
-                  setSelectedUserIds((prev) => prev.filter((x) => x !== id))
-                  refetchList()
+                  try {
+                    await dispatch(deleteUser(id)).unwrap()
+                    if (detailUserId === id) setDetailUserId(null)
+                    setSelectedUserIds((prev) => prev.filter((x) => x !== id))
+                    refetchList()
+                    toast.success('Kullanıcı silindi')
+                  } catch (e) {
+                    toast.error(unwrapErrorMessage(e, 'Kullanıcı silinemedi'))
+                    dispatch(clearUsersError())
+                  }
                 }}
               />
               <DataTablePagination
@@ -440,8 +461,15 @@ export function UsersManagementView() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         onSubmit={async (data: NewUserInput) => {
-          await dispatch(addUser(data)).unwrap()
-          refetchList()
+          try {
+            await dispatch(addUser(data)).unwrap()
+            refetchList()
+            toast.success('Kullanıcı eklendi')
+          } catch (e) {
+            toast.error(unwrapErrorMessage(e, 'Kullanıcı eklenemedi'))
+            dispatch(clearUsersError())
+            throw e
+          }
         }}
       />
 

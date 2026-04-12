@@ -2,7 +2,7 @@
   --font-sans: 'Roboto', system-ui, sans-serif;
 
   --radius: 0.625rem;
-  --background: #ffffff;
+  --background: #fafafa;
   --foreground: #0f172a;
   --card: #ffffff;
   --card-foreground: #0f172a;
@@ -29,4 +29,26 @@
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
+
+  /* Sonner (richColors) — açık arka plan üzerinde koyu, okunaklı metin */
+  --sonner-success-bg: #f0fdf4;
+  --sonner-success-border: #bbf7d0;
+  --sonner-success-text: #166534;
+  --sonner-info-bg: #eff6ff;
+  --sonner-info-border: #bfdbfe;
+  --sonner-info-text: #1e40af;
+  --sonner-warning-bg: #fffbeb;
+  --sonner-warning-border: #fde68a;
+  --sonner-warning-text: #92400e;
+  --sonner-error-bg: color-mix(
+    in srgb,
+    var(--destructive) 12%,
+    var(--background)
+  );
+  --sonner-error-border: color-mix(
+    in srgb,
+    var(--destructive) 40%,
+    var(--border)
+  );
+  --sonner-error-text: #7f1d1d;
 }

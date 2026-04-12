@@ -69,17 +69,14 @@ export function DataTableFacetedFilter({
               aria-hidden
             />
             <Badge
-              variant='secondary'
+              variant='chip'
               className='rounded-sm px-1 font-normal lg:hidden'
             >
               {selected.size}
             </Badge>
             <div className='hidden items-center gap-1 lg:flex'>
               {selected.size > 2 ? (
-                <Badge
-                  variant='secondary'
-                  className='rounded-sm px-1 font-normal'
-                >
+                <Badge variant='chip' className='rounded-sm px-1 font-normal'>
                   {selected.size} seçili
                 </Badge>
               ) : (
@@ -88,7 +85,7 @@ export function DataTableFacetedFilter({
                   .map((o) => (
                     <Badge
                       key={o.value}
-                      variant='secondary'
+                      variant='chip'
                       className='rounded-sm px-1 font-normal'
                     >
                       {o.label}

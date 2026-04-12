@@ -1,8 +1,8 @@
 import { useAppSelector } from '@/app/hooks'
+import { userRoleLabel } from '../lib/user-role-label'
 import { selectUsersListAppliedFilters } from '../store/users.selectors'
 import {
   USER_GENDER_LABELS,
-  USER_ROLE_LABELS,
   type UserGender,
   type UserRole,
 } from '../types/user.types'
@@ -16,9 +16,7 @@ export function AppliedFiltersSummary() {
   }
   if (f.appliedRoles.length > 0) {
     segments.push(
-      `Rol: ${f.appliedRoles
-        .map((r: UserRole) => USER_ROLE_LABELS[r])
-        .join(', ')}`
+      `Rol: ${f.appliedRoles.map((r: UserRole) => userRoleLabel(r)).join(', ')}`
     )
   }
   if (f.appliedStatuses.length > 0) {

@@ -2,27 +2,14 @@ import { useAppDispatch } from '@/app/hooks'
 import { ROUTES, type NavItem } from '@/routes'
 import { LogOut } from 'lucide-react'
 import { NavLink, useNavigate } from 'react-router-dom'
+import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { logout } from '@/features/session/session.slice'
-import {
-  USER_ROLE,
-  type User,
-  type UserRole,
-} from '@/features/users/types/user.types'
-
-const ROLE_BADGE_VARIANT = {
-  [USER_ROLE.Admin]: 'primary',
-  [USER_ROLE.Doctor]: 'secondary',
-  [USER_ROLE.Patient]: 'outline',
-} as const satisfies Record<UserRole, 'primary' | 'secondary' | 'outline'>
-
-function roleBadgeVariant(
-  role: User['role']
-): (typeof ROLE_BADGE_VARIANT)[UserRole] {
-  return ROLE_BADGE_VARIANT[role]
-}
+import { userRoleBadgeVariant } from '@/features/users/lib/user-badge-variants'
+import { userRoleLabel } from '@/features/users/lib/user-role-label'
+import type { User } from '@/features/users/types/user.types'
 
 export type SidebarPanelProps = {
   items: NavItem[]
@@ -42,6 +29,7 @@ export function SidebarPanel({
 
   const handleLogout = () => {
     dispatch(logout())
+    toast.success('Çıkış yapıldı')
     onNavigate?.()
     void navigate(ROUTES.LOGIN, { replace: true })
   }
@@ -86,7 +74,9 @@ export function SidebarPanel({
           {user.name}
         </p>
         <div className='mt-2 flex items-center gap-2'>
-          <Badge variant={roleBadgeVariant(user.role)}>{user.role}</Badge>
+          <Badge variant={userRoleBadgeVariant(user.role)}>
+            {userRoleLabel(user.role)}
+          </Badge>
         </div>
         <Button
           type='button'

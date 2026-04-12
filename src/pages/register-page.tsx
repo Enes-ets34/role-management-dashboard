@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useAppDispatch } from '@/app/hooks'
 import { ROUTES } from '@/routes'
 import { Link, useNavigate } from 'react-router-dom'
+import { toast } from '@/lib/toast'
+import { unwrapErrorMessage } from '@/lib/utils'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import {
   Card,
@@ -15,12 +17,13 @@ import { FormActions } from '@/components/ui/form-actions'
 import { AuthLayout } from '@/components/layout/auth-layout'
 import { registerSuccess } from '@/features/session/session.slice'
 import { REGISTER_FORM_FIELDS } from '@/features/users/form-configs/register.fields'
+import { normalizeRegisterFormValues } from '@/features/users/lib/normalize-auth-forms'
 import {
   registerFormSchema,
   registerFormValuesToNewUserInput,
   type RegisterFormValues,
 } from '@/features/users/schemas/register.schema'
-import { addUser } from '@/features/users/store/users.slice'
+import { addUser, clearUsersError } from '@/features/users/store/users.slice'
 
 export function RegisterPage() {
   useDocumentTitle('Kayıt')
@@ -28,17 +31,22 @@ export function RegisterPage() {
   const navigate = useNavigate()
   const [rootError, setRootError] = useState<string | null>(null)
 
-  const handleRegister = async (values: RegisterFormValues) => {
+  const handleRegister = async (raw: RegisterFormValues) => {
     setRootError(null)
+    const values = normalizeRegisterFormValues(raw)
     try {
       const payload = registerFormValuesToNewUserInput(values)
       const user = await dispatch(addUser(payload)).unwrap()
       dispatch(registerSuccess(user))
+      toast.success('Kayıt tamamlandı', {
+        description: 'Panele yönlendiriliyorsunuz.',
+      })
       navigate(ROUTES.DASHBOARD, { replace: true })
     } catch (e) {
-      setRootError(
-        e instanceof Error ? e.message : 'Kayıt tamamlanamadı. Tekrar deneyin.'
-      )
+      const msg = unwrapErrorMessage(e, 'Kayıt tamamlanamadı. Tekrar deneyin.')
+      setRootError(msg)
+      toast.error(msg)
+      dispatch(clearUsersError())
     }
   }
 

@@ -12,10 +12,13 @@ import {
   DataTableSelectRowCell,
 } from '@/components/data-table'
 import {
+  userRoleBadgeVariant,
+  userStatusBadgeVariant,
+} from '../lib/user-badge-variants'
+import { userRoleLabel, userRoleSelectOptions } from '../lib/user-role-label'
+import {
   USER_ACCOUNT_STATUS,
   USER_GENDER_LABELS,
-  USER_ROLE,
-  USER_ROLE_LABELS,
   type User,
   type UserPermission,
   type UserRole,
@@ -30,16 +33,7 @@ const PERM_LABELS: Record<UserPermission, string> = {
   manage_users: 'Kullanıcı yönetimi',
 }
 
-const roleOptions = USER_ROLES.map((r) => ({
-  value: r,
-  label: USER_ROLE_LABELS[r],
-}))
-
-function roleBadgeVariant(role: UserRole): 'primary' | 'secondary' | 'outline' {
-  if (role === USER_ROLE.Admin) return 'primary'
-  if (role === USER_ROLE.Doctor) return 'secondary'
-  return 'outline'
-}
+const roleOptions = userRoleSelectOptions(USER_ROLES)
 
 function formatIsoDate(iso: string | undefined): string {
   if (!iso) return '—'
@@ -161,13 +155,7 @@ export function UsersTable({
               {u.email}
             </DataTableCell>
             <DataTableCell>
-              <Badge
-                variant={
-                  u.status === USER_ACCOUNT_STATUS.active
-                    ? 'primary'
-                    : 'secondary'
-                }
-              >
+              <Badge variant={userStatusBadgeVariant(u.status)}>
                 {u.status === USER_ACCOUNT_STATUS.active ? 'Aktif' : 'Pasif'}
               </Badge>
             </DataTableCell>
@@ -187,8 +175,8 @@ export function UsersTable({
               {formatIsoDate(u.lastVisitAt)}
             </DataTableCell>
             <DataTableCell>
-              <Badge variant={roleBadgeVariant(u.role)}>
-                {USER_ROLE_LABELS[u.role]}
+              <Badge variant={userRoleBadgeVariant(u.role)}>
+                {userRoleLabel(u.role)}
               </Badge>
             </DataTableCell>
             <DataTableCell className='hidden min-w-[12rem] min-[1100px]:table-cell'>
