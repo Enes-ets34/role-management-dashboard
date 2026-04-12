@@ -1,6 +1,14 @@
 # Changelog
 
-## v0.8.0 - Toasts, badges, toolbar & auth polish (2026-04-14)
+## v0.9.0 - Role-based dashboard & user list access (2026-04-12)
+
+- Summary screen depends on who is signed in: full directory stats for admins, a personal profile view for patients, and a lean view for doctors with patient totals and their own account details
+- Patients no longer reach the user directory from the menu or by typing the URL; only admins and doctors can open that area
+- Doctors can browse and search the list and open a person's details, but cannot add users, change roles, delete, use row selection, or run bulk removal
+- User side panel shows the full picture for admins; for doctors it hides internal identifiers and the permission breakdown
+- Permissions screen stays admin-only, aligned with navigation rules
+
+## v0.8.0 - Toasts, badges, toolbar & auth polish (2026-04-12)
 
 - Notifications use clearer colors and readable text, aligned with the rest of the app
 - Badges use simple, reusable status names; colored badges keep correct borders instead of turning gray
@@ -9,7 +17,7 @@
 - The main users toolbar row sits in its own card; detailed filters stay in a separate panel below
 - Login and sign-up trim spaces from email and name before sending data
 
-## v0.7.0 - List polish & i18n (2026-04-13)
+## v0.7.0 - List polish (2026-04-12)
 
 - List table framed with a clear outer edge, row dividers on every line, and slightly roomier cells for a cleaner read
 - Horizontal rules drawn at the cell level so separators stay visible with wide horizontal scrolling
