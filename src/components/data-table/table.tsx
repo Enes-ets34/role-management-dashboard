@@ -17,13 +17,13 @@ export function DataTable({
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-md border border-border bg-card text-card-foreground shadow-sm',
+        'relative overflow-hidden rounded-lg border border-border bg-card text-card-foreground shadow-sm',
         className
       )}
     >
       {mobileScrollHint ? (
         <p
-          className='bg-muted/30 flex items-center justify-center gap-1.5 border-b border-border px-3 py-2 text-center text-[11px] leading-snug text-muted-foreground sm:hidden'
+          className='bg-muted/20 flex items-center justify-center gap-1.5 border-b border-border px-3 py-2 text-center text-[11px] leading-snug text-muted-foreground sm:hidden'
           role='note'
         >
           <span aria-hidden className='inline-block translate-y-px'>
@@ -38,7 +38,7 @@ export function DataTable({
         )}
       >
         <table
-          className='w-full min-w-[20rem] caption-bottom border-collapse text-left text-sm sm:min-w-[28rem] md:min-w-[40rem] lg:min-w-[52rem] min-[1100px]:min-w-[960px]'
+          className='w-full min-w-[20rem] caption-bottom border-separate border-spacing-0 text-left text-sm sm:min-w-[28rem] md:min-w-[40rem] lg:min-w-[52rem] min-[1100px]:min-w-[960px]'
           aria-label={ariaLabel}
         >
           {children}
@@ -52,10 +52,8 @@ export type DataTableHeadProps = { children: ReactNode }
 
 export function DataTableHead({ children }: DataTableHeadProps) {
   return (
-    <thead className='bg-muted/40 border-b border-border'>
-      <tr className='border-b border-border transition-colors hover:bg-transparent'>
-        {children}
-      </tr>
+    <thead className='bg-card'>
+      <tr>{children}</tr>
     </thead>
   )
 }
@@ -73,7 +71,7 @@ export function DataTableHeaderCell({
     <th
       scope='col'
       className={cn(
-        'h-10 px-3 text-left align-middle text-xs font-medium text-muted-foreground sm:px-4 sm:text-sm',
+        'border-b border-border px-4 py-3.5 text-left align-middle text-xs font-semibold text-foreground sm:text-sm',
         className
       )}
     >
@@ -85,7 +83,11 @@ export function DataTableHeaderCell({
 export type DataTableBodyProps = { children: ReactNode }
 
 export function DataTableBody({ children }: DataTableBodyProps) {
-  return <tbody className='[&_tr:last-child]:border-0'>{children}</tbody>
+  return (
+    <tbody className='bg-card [&_tr:last-child>td]:border-b-0 [&_tr:last-child>th]:border-b-0'>
+      {children}
+    </tbody>
+  )
 }
 
 export type DataTableRowProps = {
@@ -103,7 +105,7 @@ export function DataTableRow({
     <tr
       data-state={selected ? 'selected' : undefined}
       className={cn(
-        'hover:bg-muted/50 border-b border-border transition-colors data-[state=selected]:bg-muted',
+        'hover:bg-muted/40 data-[state=selected]:bg-muted/80 group transition-colors',
         className
       )}
     >
@@ -119,7 +121,12 @@ export type DataTableCellProps = {
 
 export function DataTableCell({ children, className }: DataTableCellProps) {
   return (
-    <td className={cn('p-3 align-middle text-foreground sm:p-4', className)}>
+    <td
+      className={cn(
+        'border-b border-border px-4 py-3.5 align-middle text-sm text-foreground',
+        className
+      )}
+    >
       {children}
     </td>
   )

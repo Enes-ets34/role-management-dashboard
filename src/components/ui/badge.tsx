@@ -2,10 +2,10 @@ import type { HTMLAttributes } from 'react'
 import { cn } from '@/lib/utils'
 
 const variants = {
-  default: 'border-transparent bg-muted text-muted-foreground',
-  primary: 'border-transparent bg-primary/15 text-primary',
-  secondary: 'border-transparent bg-secondary/15 text-secondary',
-  outline: 'border-border text-foreground',
+  default: 'border-muted-foreground/30 bg-muted text-muted-foreground',
+  primary: 'border-primary/40 bg-primary/15 text-primary',
+  secondary: 'border-secondary/40 bg-secondary/15 text-secondary',
+  outline: 'border-border bg-transparent text-foreground',
 } as const
 
 export type BadgeProps = HTMLAttributes<HTMLSpanElement> & {

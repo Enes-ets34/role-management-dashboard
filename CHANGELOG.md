@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.7.0 - List polish & i18n (2026-04-13)
+
+- List table framed with a clear outer edge, row dividers on every line, and slightly roomier cells for a cleaner read
+- Horizontal rules drawn at the cell level so separators stay visible with wide horizontal scrolling
+- Selection checkboxes stay fixed on the left while the rest of the list scrolls sideways
+- Choice menus open as floating layers so they no longer stretch the list or modal height
+- Pagination page text stays on a single line on small screens
+- Badge outlines use visible tinted borders on all variants
+- Role labels in Turkish everywhere the list, filters, summaries, and editors show a role
+- Age filters wait briefly after typing before refetching; allowed range is 0–120
+- Text field corners slightly tightened to match the rest of the form controls
+
 ## v0.6.0 - Users list improvements (2026-04-12)
 
 - Multi-select on the users list with bulk delete and clearer feedback for selected rows

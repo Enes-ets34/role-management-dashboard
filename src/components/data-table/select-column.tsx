@@ -62,7 +62,7 @@ export function DataTableSelectHeaderCell({
   'aria-label': ariaLabel = 'Bu sayfadaki tüm satırları seç',
 }: DataTableSelectHeaderCellProps) {
   return (
-    <DataTableHeaderCell className='w-12 min-w-12 max-w-12 px-2 text-center sm:w-12 sm:px-2'>
+    <DataTableHeaderCell className='sticky left-0 z-[2] w-12 min-w-12 max-w-12 bg-card px-2 text-center shadow-[2px_0_8px_-4px_rgba(0,0,0,0.08)] sm:w-12 sm:px-2'>
       <div className='flex items-center justify-center'>
         <TableCheckbox
           id={checkboxId}
@@ -96,7 +96,12 @@ export function DataTableSelectRowCell({
   const checkboxId = `${base}-row-${rowId}`
 
   return (
-    <DataTableCell className='w-12 min-w-12 max-w-12 px-2 sm:w-12 sm:px-2'>
+    <DataTableCell
+      className={cn(
+        'sticky left-0 z-[1] w-12 min-w-12 max-w-12 bg-card px-2 shadow-[2px_0_8px_-4px_rgba(0,0,0,0.06)] sm:w-12 sm:px-2',
+        'group-hover:bg-muted/40 group-data-[state=selected]:bg-muted/80'
+      )}
+    >
       <div className='flex items-center justify-center'>
         <TableCheckbox
           id={checkboxId}
