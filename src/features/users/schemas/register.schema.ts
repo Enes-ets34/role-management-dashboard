@@ -1,5 +1,9 @@
 import type { z } from 'zod'
-import type { NewUserInput, UserPermission } from '../types/user.types'
+import {
+  USER_ACCOUNT_STATUS,
+  type NewUserInput,
+  type UserPermission,
+} from '../types/user.types'
 import { newUserInputSchema, registrationRoleSchema } from './user.schema'
 
 export const registerFormSchema = newUserInputSchema
@@ -23,7 +27,7 @@ export function registerFormValuesToNewUserInput(
     name: values.name,
     email: values.email,
     role: values.role,
-    isActive: true,
+    status: USER_ACCOUNT_STATUS.active,
     permissions: defaultPermissionsForRegistrationRole(values.role),
   }
 }

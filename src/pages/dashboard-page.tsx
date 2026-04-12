@@ -66,7 +66,7 @@ export function DashboardPage() {
             <StatCard
               title='Aktif kullanıcı'
               value={summary.activeUsers}
-              description='Hesabı pasif olmayanlar'
+              description='Durumu aktif olan hesaplar'
               icon={<UserCheck className='h-4 w-4' />}
             />
             <StatCard

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.6.0 - Users list improvements (2026-04-12)
+
+- Multi-select on the users list with bulk delete and clearer feedback for selected rows
+- Per-view page size and loading limited to the list area so filters and search stay usable while data refreshes
+- Role updates on small screens via the row menu when wide-layout controls are not shown
+- Single shared Turkish gender labels across forms and read-only views
+- Reference-only table code omitted from the app TypeScript build so releases stay green
+
 ## v0.5.0 - Routing, auth & forms (2026-04-11)
 
 - Added shared route constants and navigation config for type-safe paths

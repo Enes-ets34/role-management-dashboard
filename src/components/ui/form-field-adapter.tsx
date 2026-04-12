@@ -99,6 +99,39 @@ export function adaptField<T extends FieldValues>(
       }
     }
 
+    case FIELD_TYPE.number: {
+      const id = fid()
+      const Component = getFieldComponent(FIELD_TYPE.number)
+      const { ref: rhfRef, ...reg } = register(config.name)
+      const error = formState.errors[config.name]?.message as string | undefined
+
+      const props = {
+        id,
+        label: config.label,
+        type: 'number',
+        min: config.min,
+        max: config.max,
+        step: config.step,
+        required: config.required,
+        hideLabel: config.hideLabel,
+        disabled: config.disabled,
+        hint: config.hint,
+        error,
+        className: config.className,
+        ...reg,
+        ref: (el: HTMLInputElement | null) => {
+          rhfRef(el)
+        },
+      } as InputUiProps
+
+      return {
+        mode: ADAPT_RENDER_MODE.element,
+        key: id,
+        Component,
+        props,
+      }
+    }
+
     case FIELD_TYPE.select: {
       const SelectComponent = getFieldComponent(FIELD_TYPE.select)
       return {

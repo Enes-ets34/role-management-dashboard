@@ -1,13 +1,15 @@
 import type { ZodError } from 'zod'
 import { buildMockUserDataset } from '../data/generate-users'
 import { newUserInputSchema } from '../schemas/user.schema'
-import type {
-  ListUsersParams,
-  ListUsersResult,
-  NewUserInput,
-  User,
-  UserDirectorySummary,
-  UserRole,
+import {
+  USER_ACCOUNT_STATUS,
+  USER_ROLE,
+  type ListUsersParams,
+  type ListUsersResult,
+  type NewUserInput,
+  type User,
+  type UserDirectorySummary,
+  type UserRole,
 } from '../types/user.types'
 
 const API_DELAY_MS = 380
@@ -44,25 +46,52 @@ export async function authenticateByEmail(email: string): Promise<User | null> {
   const key = normalizeEmail(email)
   const found = inMemoryUsers.find((u) => normalizeEmail(u.email) === key)
   if (!found) return null
-  if (!found.isActive) return null
+  if (found.status !== USER_ACCOUNT_STATUS.active) return null
   return { ...found, permissions: [...found.permissions] }
 }
 
-function filterUsers(
-  list: User[],
-  search: string,
-  role: UserRole | 'all' | undefined
-): User[] {
+function filterUsers(list: User[], params: ListUsersParams): User[] {
+  const {
+    search = '',
+    roles,
+    statuses,
+    genders,
+    department = 'all',
+    ageMin,
+    ageMax,
+  } = params
+
   let out = list
   const q = search.trim().toLowerCase()
   if (q) {
     out = out.filter(
       (u) =>
-        u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)
+        u.name.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) ||
+        (u.department?.toLowerCase().includes(q) ?? false)
     )
   }
-  if (role && role !== 'all') {
-    out = out.filter((u) => u.role === role)
+  if (roles && roles.length > 0) {
+    const set = new Set(roles)
+    out = out.filter((u) => set.has(u.role))
+  }
+  if (statuses && statuses.length > 0) {
+    const set = new Set(statuses)
+    out = out.filter((u) => set.has(u.status))
+  }
+  if (genders && genders.length > 0) {
+    const set = new Set(genders)
+    out = out.filter((u) => u.gender != null && set.has(u.gender))
+  }
+  if (department && department !== 'all') {
+    const d = department.trim().toLowerCase()
+    out = out.filter((u) => u.department?.trim().toLowerCase() === d)
+  }
+  if (ageMin != null && Number.isFinite(ageMin)) {
+    out = out.filter((u) => u.age != null && u.age >= ageMin)
+  }
+  if (ageMax != null && Number.isFinite(ageMax)) {
+    out = out.filter((u) => u.age != null && u.age <= ageMax)
   }
   return out
 }
@@ -73,10 +102,8 @@ export async function listUsers(
   await delay()
   const pageSize = Math.max(1, Math.min(params.pageSize ?? 10, 100))
   const requestedPage = Math.max(1, params.page ?? 1)
-  const search = params.search ?? ''
-  const role = params.role ?? 'all'
 
-  const filtered = filterUsers(inMemoryUsers, search, role)
+  const filtered = filterUsers(inMemoryUsers, params)
   const total = filtered.length
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
   const page = Math.min(requestedPage, totalPages)
@@ -90,10 +117,12 @@ export async function getDirectorySummary(): Promise<UserDirectorySummary> {
   await delay()
   const list = inMemoryUsers
   const totalUsers = list.length
-  const activeUsers = list.filter((u) => u.isActive).length
-  const adminCount = list.filter((u) => u.role === 'Admin').length
-  const doctorCount = list.filter((u) => u.role === 'Doctor').length
-  const patientCount = list.filter((u) => u.role === 'Patient').length
+  const activeUsers = list.filter(
+    (u) => u.status === USER_ACCOUNT_STATUS.active
+  ).length
+  const adminCount = list.filter((u) => u.role === USER_ROLE.Admin).length
+  const doctorCount = list.filter((u) => u.role === USER_ROLE.Doctor).length
+  const patientCount = list.filter((u) => u.role === USER_ROLE.Patient).length
 
   const withLogin = list
     .filter((u): u is User & { lastLoginAt: string } => Boolean(u.lastLoginAt))

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import {
   Listbox,
   ListboxButton,
@@ -24,6 +24,7 @@ export type SelectProps<T extends string> = {
   buttonClassName?: string
   hideLabel?: boolean
   'aria-describedby'?: string
+  listboxButtonRef?: RefObject<HTMLButtonElement | null>
 }
 
 export function Select<T extends string>({
@@ -40,6 +41,7 @@ export function Select<T extends string>({
   buttonClassName,
   hideLabel,
   'aria-describedby': ariaDescribedByProp,
+  listboxButtonRef,
 }: SelectProps<T>) {
   const selected = options.find((o) => o.value === value)
   const listboxId = `${id}-listbox`
@@ -72,6 +74,7 @@ export function Select<T extends string>({
       <Listbox value={value} onChange={onChange} disabled={disabled}>
         <div className='relative'>
           <ListboxButton
+            ref={listboxButtonRef}
             id={listboxId}
             aria-labelledby={`${id}-label`}
             aria-required={required ? true : undefined}

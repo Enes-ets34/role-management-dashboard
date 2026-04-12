@@ -6,6 +6,8 @@ const variants = {
     'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
   secondary:
     'border border-border bg-card text-foreground shadow-sm hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+  outline:
+    'border border-border bg-background text-foreground shadow-sm hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
   ghost:
     'text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
   danger:
@@ -13,9 +15,10 @@ const variants = {
 } as const
 
 const sizes = {
-  sm: 'h-9 px-3 text-sm rounded-lg',
+  sm: 'h-9 px-3 text-sm rounded-md',
   md: 'h-10 px-4 text-sm rounded-xl',
   lg: 'h-11 px-5 text-sm rounded-xl',
+  icon: 'h-8 w-8 shrink-0 rounded-md p-0',
 } as const
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {

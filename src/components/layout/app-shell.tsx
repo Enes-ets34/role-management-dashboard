@@ -52,7 +52,7 @@ export function AppShell() {
         <main
           id='main-content'
           role='main'
-          className='flex-1 overflow-auto p-6 lg:p-8'
+          className='flex-1 overflow-y-auto overflow-x-hidden p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 lg:p-8'
           tabIndex={-1}
         >
           <Outlet />
