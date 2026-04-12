@@ -9,13 +9,15 @@ import { X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
+  userRoleBadgeVariant,
+  userStatusBadgeVariant,
+} from '../lib/user-badge-variants'
+import { userRoleLabel } from '../lib/user-role-label'
+import {
   USER_ACCOUNT_STATUS,
   USER_GENDER_LABELS,
-  USER_ROLE,
-  USER_ROLE_LABELS,
   type User,
   type UserPermission,
-  type UserRole,
 } from '../types/user.types'
 
 const PERM_LABELS: Record<UserPermission, string> = {
@@ -23,12 +25,6 @@ const PERM_LABELS: Record<UserPermission, string> = {
   write: 'Yazma',
   delete: 'Silme',
   manage_users: 'Kullanıcı yönetimi',
-}
-
-function roleBadgeVariant(role: UserRole): 'primary' | 'secondary' | 'outline' {
-  if (role === USER_ROLE.Admin) return 'primary'
-  if (role === USER_ROLE.Doctor) return 'secondary'
-  return 'outline'
 }
 
 function formatIsoDate(iso: string | undefined): string {
@@ -112,21 +108,15 @@ export function UserDetailSheet({ user, open, onClose }: UserDetailSheetProps) {
               <dl className='py-2'>
                 <DetailRow label='E-posta'>{user.email}</DetailRow>
                 <DetailRow label='Durum'>
-                  <Badge
-                    variant={
-                      user.status === USER_ACCOUNT_STATUS.active
-                        ? 'secondary'
-                        : 'outline'
-                    }
-                  >
+                  <Badge variant={userStatusBadgeVariant(user.status)}>
                     {user.status === USER_ACCOUNT_STATUS.active
                       ? 'Aktif'
                       : 'Pasif'}
                   </Badge>
                 </DetailRow>
                 <DetailRow label='Rol'>
-                  <Badge variant={roleBadgeVariant(user.role)}>
-                    {USER_ROLE_LABELS[user.role]}
+                  <Badge variant={userRoleBadgeVariant(user.role)}>
+                    {userRoleLabel(user.role)}
                   </Badge>
                 </DetailRow>
                 <DetailRow label='Bölüm'>{user.department ?? '—'}</DetailRow>

@@ -7,6 +7,18 @@ import {
   type DataTableFacetedFilterProps,
 } from './faceted-filter'
 
+export function DataTableToolbarSecondary({
+  children,
+}: {
+  children: ReactNode
+}) {
+  return (
+    <div className='bg-muted/20 rounded-md border border-dashed border-border px-3 py-3 sm:px-4'>
+      {children}
+    </div>
+  )
+}
+
 export type DataTableToolbarFacetedFilterConfig = {
   id: string
   title: string
@@ -71,7 +83,7 @@ export function DataTableToolbar({
                 type='button'
                 variant='ghost'
                 size='sm'
-                className='h-8 px-2 lg:px-3'
+                className='h-8 px-2 text-secondary lg:px-3'
                 onClick={onResetFilters}
               >
                 Sıfırla
@@ -90,9 +102,7 @@ export function DataTableToolbar({
         </div>
       </div>
       {secondarySlot ? (
-        <div className='bg-muted/20 rounded-md border border-dashed border-border px-3 py-3 sm:px-4'>
-          {secondarySlot}
-        </div>
+        <DataTableToolbarSecondary>{secondarySlot}</DataTableToolbarSecondary>
       ) : null}
     </div>
   )

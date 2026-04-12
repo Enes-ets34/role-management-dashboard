@@ -9,6 +9,7 @@ export {
 export { DataTablePagination } from './pagination'
 export {
   DataTableToolbar,
+  DataTableToolbarSecondary,
   type DataTableToolbarFacetedFilterConfig,
 } from './toolbar'
 export {

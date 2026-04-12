@@ -2,17 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Select } from '@/components/ui/select'
-import {
-  USER_ROLES,
-  USER_ROLE_LABELS,
-  type User,
-  type UserRole,
-} from '../types/user.types'
+import { userRoleSelectOptions } from '../lib/user-role-label'
+import { USER_ROLES, type User, type UserRole } from '../types/user.types'
 
-const roleOptions = USER_ROLES.map((r) => ({
-  value: r,
-  label: USER_ROLE_LABELS[r],
-}))
+const roleOptions = userRoleSelectOptions(USER_ROLES)
 
 export type UserRoleUpdateDialogProps = {
   open: boolean

@@ -1,11 +1,11 @@
 import type { RefObject } from 'react'
 import type { FieldConfig } from '@/components/ui/form.types'
+import { userRoleSelectOptions } from '@/features/users/lib/user-role-label'
 import {
   USER_ACCOUNT_STATUSES,
   USER_GENDERS,
   USER_GENDER_LABELS,
   USER_PERMISSIONS,
-  USER_ROLE_LABELS,
   USER_ROLES,
   type NewUserInput,
   type UserAccountStatus,
@@ -19,10 +19,7 @@ const PERM_LABELS: Record<UserPermission, string> = {
   manage_users: 'Kullanıcı yönetimi',
 }
 
-const roleOptions = USER_ROLES.map((r) => ({
-  value: r,
-  label: USER_ROLE_LABELS[r],
-}))
+const roleOptions = userRoleSelectOptions(USER_ROLES)
 
 const STATUS_LABELS: Record<UserAccountStatus, string> = {
   active: 'Aktif',
