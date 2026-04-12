@@ -1,11 +1,11 @@
 import { useAppSelector } from '@/app/hooks'
 import { selectUsersListAppliedFilters } from '../store/users.selectors'
-
-const GENDER_TR: Record<string, string> = {
-  Male: 'Erkek',
-  Female: 'Kadın',
-  Other: 'Diğer',
-}
+import {
+  USER_GENDER_LABELS,
+  USER_ROLE_LABELS,
+  type UserGender,
+  type UserRole,
+} from '../types/user.types'
 
 export function AppliedFiltersSummary() {
   const f = useAppSelector(selectUsersListAppliedFilters)
@@ -15,7 +15,11 @@ export function AppliedFiltersSummary() {
     segments.push(`Arama: "${f.appliedSearch.trim()}"`)
   }
   if (f.appliedRoles.length > 0) {
-    segments.push(`Rol: ${f.appliedRoles.join(', ')}`)
+    segments.push(
+      `Rol: ${f.appliedRoles
+        .map((r: UserRole) => USER_ROLE_LABELS[r])
+        .join(', ')}`
+    )
   }
   if (f.appliedStatuses.length > 0) {
     segments.push(
@@ -26,7 +30,9 @@ export function AppliedFiltersSummary() {
   }
   if (f.appliedGenders.length > 0) {
     segments.push(
-      `Cinsiyet: ${f.appliedGenders.map((g) => GENDER_TR[g] ?? g).join(', ')}`
+      `Cinsiyet: ${f.appliedGenders
+        .map((g: UserGender) => USER_GENDER_LABELS[g])
+        .join(', ')}`
     )
   }
   if (f.appliedDepartment !== 'all') {

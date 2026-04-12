@@ -30,7 +30,7 @@ export function UserFormModal({ open, onClose, onSubmit }: UserFormModalProps) {
     email: '',
     role: 'Patient',
     status: USER_ACCOUNT_STATUS.active,
-    age: undefined,
+    age: '',
     gender: '',
     department: '',
     permissions: [],

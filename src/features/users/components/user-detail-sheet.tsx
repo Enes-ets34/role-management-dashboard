@@ -12,6 +12,7 @@ import {
   USER_ACCOUNT_STATUS,
   USER_GENDER_LABELS,
   USER_ROLE,
+  USER_ROLE_LABELS,
   type User,
   type UserPermission,
   type UserRole,
@@ -125,7 +126,7 @@ export function UserDetailSheet({ user, open, onClose }: UserDetailSheetProps) {
                 </DetailRow>
                 <DetailRow label='Rol'>
                   <Badge variant={roleBadgeVariant(user.role)}>
-                    {user.role}
+                    {USER_ROLE_LABELS[user.role]}
                   </Badge>
                 </DetailRow>
                 <DetailRow label='Bölüm'>{user.department ?? '—'}</DetailRow>

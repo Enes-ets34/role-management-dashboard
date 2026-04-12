@@ -56,7 +56,7 @@ export function Dialog({
             className
           )}
         >
-          <div className='flex shrink-0 items-start justify-between gap-4'>
+          <div className='flex shrink-0 items-start justify-between gap-4 px-1 md:px-2'>
             <div className='min-w-0 space-y-1'>
               <DialogTitle
                 id={titleId}
@@ -86,7 +86,7 @@ export function Dialog({
           </div>
           <div
             className={cn(
-              'min-h-0 flex-1 overflow-y-auto overscroll-y-contain',
+              'min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-1 md:px-2',
               description ? 'mt-4' : 'mt-2'
             )}
           >
