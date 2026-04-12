@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.11.0 - Dockerization & deployment readiness (2026-04-12)
+
+- Added multi-stage Dockerfile for production-ready containerized builds
+- Added `.dockerignore` to optimize image build context
+- Prepared project for container-based local preview and deployment workflows
+- Improved deployment readiness for final release and environment consistency
+
 ## v0.10.0 - Tests, CI & quality gates (2026-04-12)
 
 - Vitest with jsdom, React Testing Library, jest-dom matchers, and user-event for realistic interaction tests
