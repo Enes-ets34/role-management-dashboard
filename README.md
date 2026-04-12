@@ -1,6 +1,12 @@
 # Role Management Dashboard
 
+[![Live Demo](https://img.shields.io/badge/Live-Demo-black?logo=vercel)](https://role-management-dashboard.vercel.app/)
+[![Vite](https://img.shields.io/badge/Vite-Frontend-purple?logo=vite)](https://vitejs.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-blue?logo=typescript)](https://www.typescriptlang.org/)
+
 Frontend technical case solution for a **healthcare-focused role management panel**.
+
+🔗 Live Demo: https://role-management-dashboard.vercel.app/
 
 This project was developed with a scalable, maintainable and domain-oriented frontend architecture in mind, aligned with the case requirements.
 
