@@ -1,9 +1,13 @@
 import type { RefObject } from 'react'
 import type { FieldConfig } from '@/components/ui/form.types'
 import {
+  USER_ACCOUNT_STATUSES,
+  USER_GENDERS,
+  USER_GENDER_LABELS,
   USER_PERMISSIONS,
   USER_ROLES,
   type NewUserInput,
+  type UserAccountStatus,
   type UserPermission,
 } from '@/features/users/types/user.types'
 
@@ -15,6 +19,21 @@ const PERM_LABELS: Record<UserPermission, string> = {
 }
 
 const roleOptions = USER_ROLES.map((r) => ({ value: r, label: r }))
+
+const STATUS_LABELS: Record<UserAccountStatus, string> = {
+  active: 'Aktif',
+  inactive: 'Pasif',
+}
+
+const statusOptions = USER_ACCOUNT_STATUSES.map((s) => ({
+  value: s,
+  label: STATUS_LABELS[s],
+}))
+
+const genderOptions = [
+  { value: '', label: 'Belirtilmedi' },
+  ...USER_GENDERS.map((g) => ({ value: g, label: USER_GENDER_LABELS[g] })),
+]
 
 export function createNewUserFormFields(
   nameInputRef: RefObject<HTMLInputElement | null>
@@ -43,9 +62,31 @@ export function createNewUserFormFields(
       required: true,
     },
     {
-      type: 'checkbox',
-      name: 'isActive',
-      label: 'Hesap aktif',
+      type: 'text',
+      name: 'department',
+      label: 'Bölüm / birim',
+      hint: 'İsteğe bağlı',
+    },
+    {
+      type: 'number',
+      name: 'age',
+      label: 'Yaş',
+      min: 0,
+      max: 130,
+      hint: 'İsteğe bağlı',
+    },
+    {
+      type: 'select',
+      name: 'gender',
+      label: 'Cinsiyet',
+      options: genderOptions,
+    },
+    {
+      type: 'select',
+      name: 'status',
+      label: 'Hesap durumu',
+      options: statusOptions,
+      required: true,
     },
     {
       type: 'permissionGroup',

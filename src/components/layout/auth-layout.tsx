@@ -40,11 +40,11 @@ export function AuthLayout({ children, className }: AuthLayoutProps) {
       </div>
       <div
         className={cn(
-          'flex flex-1 flex-col items-center justify-center px-4 py-10 sm:px-6',
+          'flex flex-1 flex-col items-center justify-center px-4 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))] sm:px-6 sm:py-10',
           className
         )}
       >
-        <div className='w-full max-w-md'>{children}</div>
+        <div className='w-full min-w-0 max-w-md'>{children}</div>
       </div>
     </div>
   )

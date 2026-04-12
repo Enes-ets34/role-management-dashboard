@@ -1,51 +1,61 @@
+import type { ReactNode } from 'react'
 import { UserPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { DataTableToolbar } from '@/components/data-table'
-import { RoleFilter, type RoleFilterValue } from './role-filter'
+import {
+  DataTableToolbar,
+  type DataTableToolbarFacetedFilterConfig,
+} from '@/components/data-table'
 import { SearchBar } from './search-bar'
 
 export type UsersToolbarProps = {
   search: string
   onSearchChange: (v: string) => void
-  roleFilter: RoleFilterValue
-  onRoleFilterChange: (v: RoleFilterValue) => void
+  facetedFilters: DataTableToolbarFacetedFilterConfig[]
   onAddClick: () => void
   disabled?: boolean
+  secondarySlot?: ReactNode
+  isFiltered?: boolean
+  onResetFilters?: () => void
 }
 
 export function UsersToolbar({
   search,
   onSearchChange,
-  roleFilter,
-  onRoleFilterChange,
+  facetedFilters,
   onAddClick,
   disabled,
+  secondarySlot,
+  isFiltered,
+  onResetFilters,
 }: UsersToolbarProps) {
   return (
     <DataTableToolbar
+      secondarySlot={secondarySlot}
+      isFiltered={isFiltered}
+      onResetFilters={onResetFilters}
       searchSlot={
         <SearchBar
           value={search}
           onChange={onSearchChange}
           disabled={disabled}
+          inputClassName='h-8 rounded-md text-sm'
         />
       }
-      filterSlot={
-        <RoleFilter
-          value={roleFilter}
-          onChange={onRoleFilterChange}
-          disabled={disabled}
-        />
-      }
+      facetedFilters={facetedFilters.map((f) => ({
+        ...f,
+        disabled: f.disabled ?? disabled,
+      }))}
       actionSlot={
         <Button
           type='button'
           onClick={onAddClick}
           disabled={disabled}
           aria-label='Yeni kullanıcı ekle'
+          size='sm'
+          className='h-8 w-full shrink-0 sm:w-auto'
         >
-          <UserPlus className='h-4 w-4' aria-hidden />
-          Yeni kullanıcı
+          <UserPlus className='h-4 w-4 shrink-0' aria-hidden />
+          <span className='ml-2 hidden sm:inline'>Yeni kullanıcı</span>
         </Button>
       }
     />
