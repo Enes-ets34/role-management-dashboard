@@ -20,7 +20,7 @@ export type UserRowActionsMenuProps = {
   user: User
   disabled?: boolean
   onViewUser: (user: User) => void
-  onDelete: () => Promise<void>
+  onDelete?: () => Promise<void>
   onUpdateRole?: (role: UserRole) => void | Promise<void>
 }
 
@@ -39,6 +39,7 @@ export function UserRowActionsMenu({
   const showMobileRoleItem = Boolean(onUpdateRole) && isNarrowViewport
 
   const handleConfirmDelete = async () => {
+    if (!onDelete) return
     setPending(true)
     try {
       await onDelete()
@@ -116,22 +117,26 @@ export function UserRowActionsMenu({
                 )}
               </MenuItem>
             ) : null}
-            <MenuSeparator className='my-1 h-px bg-border' />
-            <MenuItem>
-              {({ focus, close }) => (
-                <button
-                  type='button'
-                  className={itemClass(focus, true)}
-                  onClick={() => {
-                    close()
-                    setDeleteOpen(true)
-                  }}
-                >
-                  <Trash2 className='h-4 w-4 shrink-0' aria-hidden />
-                  Sil
-                </button>
-              )}
-            </MenuItem>
+            {onDelete ? (
+              <>
+                <MenuSeparator className='my-1 h-px bg-border' />
+                <MenuItem>
+                  {({ focus, close }) => (
+                    <button
+                      type='button'
+                      className={itemClass(focus, true)}
+                      onClick={() => {
+                        close()
+                        setDeleteOpen(true)
+                      }}
+                    >
+                      <Trash2 className='h-4 w-4 shrink-0' aria-hidden />
+                      Sil
+                    </button>
+                  )}
+                </MenuItem>
+              </>
+            ) : null}
           </MenuItems>
         </Menu>
       </div>

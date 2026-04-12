@@ -14,6 +14,7 @@ export type UsersToolbarProps = {
   onSearchChange: (v: string) => void
   facetedFilters: DataTableToolbarFacetedFilterConfig[]
   onAddClick: () => void
+  showAddUserButton?: boolean
   disabled?: boolean
   secondarySlot?: ReactNode
   isFiltered?: boolean
@@ -25,6 +26,7 @@ export function UsersToolbar({
   onSearchChange,
   facetedFilters,
   onAddClick,
+  showAddUserButton = true,
   disabled,
   secondarySlot,
   isFiltered,
@@ -49,17 +51,19 @@ export function UsersToolbar({
             disabled: f.disabled ?? disabled,
           }))}
           actionSlot={
-            <Button
-              type='button'
-              onClick={onAddClick}
-              disabled={disabled}
-              aria-label='Yeni kullanıcı ekle'
-              size='sm'
-              className='h-8 w-full shrink-0 sm:w-auto'
-            >
-              <UserPlus className='h-4 w-4 shrink-0' aria-hidden />
-              <span className='ml-2 hidden sm:inline'>Yeni kullanıcı</span>
-            </Button>
+            showAddUserButton ? (
+              <Button
+                type='button'
+                onClick={onAddClick}
+                disabled={disabled}
+                aria-label='Yeni kullanıcı ekle'
+                size='sm'
+                className='h-8 w-full shrink-0 sm:w-auto'
+              >
+                <UserPlus className='h-4 w-4 shrink-0' aria-hidden />
+                <span className='ml-2 hidden sm:inline'>Yeni kullanıcı</span>
+              </Button>
+            ) : undefined
           }
         />
       </Card>

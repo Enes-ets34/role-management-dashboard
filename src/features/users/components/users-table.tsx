@@ -56,8 +56,11 @@ export type UsersTableProps = {
   selectedRowIds: string[]
   onSelectedRowIdsChange: (ids: string[]) => void
   onViewUser: (user: User) => void
-  onRoleChange: (id: string, role: UserRole) => void
+  onRoleChange: (id: string, role: UserRole) => void | Promise<void>
   onDelete: (id: string) => Promise<void>
+  canSelectRows?: boolean
+  canUpdateRoles?: boolean
+  canDeleteRows?: boolean
 }
 
 export function UsersTable({
@@ -68,6 +71,9 @@ export function UsersTable({
   onViewUser,
   onRoleChange,
   onDelete,
+  canSelectRows = true,
+  canUpdateRoles = true,
+  canDeleteRows = true,
 }: UsersTableProps) {
   const selectAllCheckboxId = useId()
 
@@ -82,16 +88,18 @@ export function UsersTable({
   return (
     <DataTable aria-label='Kullanıcı listesi'>
       <DataTableHead>
-        <DataTableSelectHeaderCell
-          checkboxId={selectAllCheckboxId}
-          checked={allPageSelected}
-          indeterminate={headerIndeterminate}
-          disabled={mutationBusy || pageIds.length === 0}
-          onCheckedChange={(checked) => {
-            if (checked) onSelectedRowIdsChange([...pageIds])
-            else onSelectedRowIdsChange([])
-          }}
-        />
+        {canSelectRows ? (
+          <DataTableSelectHeaderCell
+            checkboxId={selectAllCheckboxId}
+            checked={allPageSelected}
+            indeterminate={headerIndeterminate}
+            disabled={mutationBusy || pageIds.length === 0}
+            onCheckedChange={(checked) => {
+              if (checked) onSelectedRowIdsChange([...pageIds])
+              else onSelectedRowIdsChange([])
+            }}
+          />
+        ) : null}
         <DataTableHeaderCell>Ad</DataTableHeaderCell>
         <DataTableHeaderCell className='hidden sm:table-cell'>
           E-posta
@@ -113,9 +121,11 @@ export function UsersTable({
           Son ziyaret
         </DataTableHeaderCell>
         <DataTableHeaderCell>Rol</DataTableHeaderCell>
-        <DataTableHeaderCell className='hidden min-[1100px]:table-cell'>
-          Rol güncelle
-        </DataTableHeaderCell>
+        {canUpdateRoles ? (
+          <DataTableHeaderCell className='hidden min-[1100px]:table-cell'>
+            Rol güncelle
+          </DataTableHeaderCell>
+        ) : null}
         <DataTableHeaderCell className='hidden min-[1100px]:table-cell'>
           İzinler
         </DataTableHeaderCell>
@@ -125,24 +135,29 @@ export function UsersTable({
       </DataTableHead>
       <DataTableBody>
         {users.map((u) => (
-          <DataTableRow key={u.id} selected={selectedSet.has(u.id)}>
-            <DataTableSelectRowCell
-              rowId={u.id}
-              checked={selectedSet.has(u.id)}
-              disabled={mutationBusy}
-              aria-label={`${u.name} satırını seç`}
-              onCheckedChange={(checked) => {
-                if (checked) {
-                  if (!selectedSet.has(u.id)) {
-                    onSelectedRowIdsChange([...selectedRowIds, u.id])
+          <DataTableRow
+            key={u.id}
+            selected={canSelectRows && selectedSet.has(u.id)}
+          >
+            {canSelectRows ? (
+              <DataTableSelectRowCell
+                rowId={u.id}
+                checked={selectedSet.has(u.id)}
+                disabled={mutationBusy}
+                aria-label={`${u.name} satırını seç`}
+                onCheckedChange={(checked) => {
+                  if (checked) {
+                    if (!selectedSet.has(u.id)) {
+                      onSelectedRowIdsChange([...selectedRowIds, u.id])
+                    }
+                  } else {
+                    onSelectedRowIdsChange(
+                      selectedRowIds.filter((id) => id !== u.id)
+                    )
                   }
-                } else {
-                  onSelectedRowIdsChange(
-                    selectedRowIds.filter((id) => id !== u.id)
-                  )
-                }
-              }}
-            />
+                }}
+              />
+            ) : null}
             <DataTableCell>
               <div className='flex flex-col gap-0.5'>
                 <span className='font-medium'>{u.name}</span>
@@ -179,18 +194,20 @@ export function UsersTable({
                 {userRoleLabel(u.role)}
               </Badge>
             </DataTableCell>
-            <DataTableCell className='hidden min-w-[12rem] min-[1100px]:table-cell'>
-              <Select<UserRole>
-                id={`user-role-${u.id}`}
-                label={`${u.name} rolünü güncelle`}
-                value={u.role}
-                onChange={(role) => onRoleChange(u.id, role)}
-                options={roleOptions}
-                disabled={mutationBusy}
-                buttonClassName='h-9'
-                hideLabel
-              />
-            </DataTableCell>
+            {canUpdateRoles ? (
+              <DataTableCell className='hidden min-w-[12rem] min-[1100px]:table-cell'>
+                <Select<UserRole>
+                  id={`user-role-${u.id}`}
+                  label={`${u.name} rolünü güncelle`}
+                  value={u.role}
+                  onChange={(role) => onRoleChange(u.id, role)}
+                  options={roleOptions}
+                  disabled={mutationBusy}
+                  buttonClassName='h-9'
+                  hideLabel
+                />
+              </DataTableCell>
+            ) : null}
             <DataTableCell className='hidden max-w-xs text-muted-foreground min-[1100px]:table-cell'>
               <span className='sr-only'>İzinler: </span>
               {u.permissions.map((p) => PERM_LABELS[p]).join(', ')}
@@ -200,8 +217,12 @@ export function UsersTable({
                 user={u}
                 disabled={mutationBusy}
                 onViewUser={onViewUser}
-                onDelete={() => onDelete(u.id)}
-                onUpdateRole={(role) => onRoleChange(u.id, role)}
+                onDelete={canDeleteRows ? () => onDelete(u.id) : undefined}
+                onUpdateRole={
+                  canUpdateRoles
+                    ? (role) => onRoleChange(u.id, role)
+                    : undefined
+                }
               />
             </DataTableCell>
           </DataTableRow>

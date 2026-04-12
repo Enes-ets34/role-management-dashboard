@@ -59,13 +59,22 @@ function DetailRow({
   )
 }
 
+export type UserDetailSheetVariant = 'admin' | 'doctor'
+
 export type UserDetailSheetProps = {
   user: User | null
   open: boolean
   onClose: () => void
+  variant?: UserDetailSheetVariant
 }
 
-export function UserDetailSheet({ user, open, onClose }: UserDetailSheetProps) {
+export function UserDetailSheet({
+  user,
+  open,
+  onClose,
+  variant = 'admin',
+}: UserDetailSheetProps) {
+  const showAdminOnlyFields = variant === 'admin'
   return (
     <Dialog open={open} onClose={onClose} className='relative z-[60]'>
       <DialogBackdrop
@@ -130,18 +139,22 @@ export function UserDetailSheet({ user, open, onClose }: UserDetailSheetProps) {
                 <DetailRow label='Son ziyaret'>
                   {formatIsoDate(user.lastVisitAt)}
                 </DetailRow>
-                <DetailRow label='İzinler'>
-                  <ul className='list-inside list-disc space-y-1'>
-                    {user.permissions.map((p) => (
-                      <li key={p}>{PERM_LABELS[p]}</li>
-                    ))}
-                  </ul>
-                </DetailRow>
-                <DetailRow label='Kayıt no.'>
-                  <span className='font-mono text-xs text-muted-foreground'>
-                    {user.id}
-                  </span>
-                </DetailRow>
+                {showAdminOnlyFields ? (
+                  <DetailRow label='İzinler'>
+                    <ul className='list-inside list-disc space-y-1'>
+                      {user.permissions.map((p) => (
+                        <li key={p}>{PERM_LABELS[p]}</li>
+                      ))}
+                    </ul>
+                  </DetailRow>
+                ) : null}
+                {showAdminOnlyFields ? (
+                  <DetailRow label='Kayıt no.'>
+                    <span className='font-mono text-xs text-muted-foreground'>
+                      {user.id}
+                    </span>
+                  </DetailRow>
+                ) : null}
               </dl>
             ) : (
               <p className='py-8 text-center text-sm text-muted-foreground'>

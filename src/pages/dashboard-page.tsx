@@ -1,129 +1,62 @@
 import { useAppSelector } from '@/app/hooks'
-import {
-  Activity,
-  HeartPulse,
-  Stethoscope,
-  UserCheck,
-  UserRound,
-  Users,
-} from 'lucide-react'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { useUserDirectorySummaryFetch } from '@/hooks/use-user-directory-summary'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
-import { LoadingState } from '@/components/ui/loading-state'
-import { StatCard } from '@/components/ui/stat-card'
 import { PageHeader } from '@/components/layout/page-header'
+import { selectCurrentUser } from '@/features/session/session.selectors'
 import {
   selectUserDirectorySummary,
   selectUsersFetchLoading,
 } from '@/features/users/store/users.selectors'
-
-function formatLoginAt(iso: string | undefined): string {
-  if (!iso) return '—'
-  try {
-    return new Date(iso).toLocaleString('tr-TR', {
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
-  } catch {
-    return '—'
-  }
-}
+import { USER_ROLE } from '@/features/users/types/user.types'
+import {
+  AdminDashboardContent,
+  DoctorDashboardContent,
+  PatientDashboardContent,
+} from './dashboard-views'
 
 export function DashboardPage() {
   useDocumentTitle('Özet')
+  const user = useAppSelector(selectCurrentUser)
+  const role = user?.role ?? USER_ROLE.Admin
   const summary = useAppSelector(selectUserDirectorySummary)
   const loading = useAppSelector(selectUsersFetchLoading)
 
   useUserDirectorySummaryFetch()
 
+  const header =
+    role === USER_ROLE.Patient
+      ? {
+          title: 'Özet',
+          description: 'Profil ve hesap bilgileriniz.',
+        }
+      : role === USER_ROLE.Doctor
+        ? {
+            title: 'Özet',
+            description:
+              'Bölümünüz, iletişim bilgileriniz ve hasta sayısı özeti.',
+          }
+        : {
+            title: 'Özet',
+            description:
+              'Kullanıcı dağılımı ve son oturum hareketleri (mock veri).',
+          }
+
   return (
     <div className='space-y-8'>
-      <PageHeader
-        title='Özet'
-        description='Kullanıcı dağılımı ve son oturum hareketleri (mock veri).'
-      />
+      <PageHeader title={header.title} description={header.description} />
 
-      {loading && !summary ? <LoadingState label='Özet yükleniyor…' /> : null}
-
-      {summary ? (
-        <>
-          <div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-3'>
-            <StatCard
-              title='Toplam kullanıcı'
-              value={summary.totalUsers}
-              description='Sistemdeki tüm kayıtlar'
-              icon={<Users className='h-4 w-4' />}
-            />
-            <StatCard
-              title='Aktif kullanıcı'
-              value={summary.activeUsers}
-              description='Durumu aktif olan hesaplar'
-              icon={<UserCheck className='h-4 w-4' />}
-            />
-            <StatCard
-              title='Yönetici'
-              value={summary.adminCount}
-              icon={<HeartPulse className='h-4 w-4' />}
-            />
-            <StatCard
-              title='Doktor'
-              value={summary.doctorCount}
-              icon={<Stethoscope className='h-4 w-4' />}
-            />
-            <StatCard
-              title='Hasta'
-              value={summary.patientCount}
-              icon={<UserRound className='h-4 w-4' />}
-            />
-            <StatCard
-              title='Son giriş (örnek)'
-              value={summary.recentLogins.length}
-              description='Listelenen son oturumlar'
-              icon={<Activity className='h-4 w-4' />}
-            />
-          </div>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Son giriş hareketi</CardTitle>
-              <CardDescription>
-                En son oturum açan kullanıcılar (mock API özeti).
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {summary.recentLogins.length === 0 ? (
-                <p className='text-sm text-muted-foreground'>
-                  Kayıtlı son giriş yok.
-                </p>
-              ) : (
-                <ul className='divide-y divide-border text-sm'>
-                  {summary.recentLogins.map((u) => (
-                    <li
-                      key={u.id}
-                      className='flex flex-col gap-0.5 py-3 first:pt-0 sm:flex-row sm:items-center sm:justify-between'
-                    >
-                      <span className='font-medium text-foreground'>
-                        {u.name}
-                      </span>
-                      <span className='tabular-nums text-muted-foreground'>
-                        {formatLoginAt(u.lastLoginAt)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
-        </>
+      {role === USER_ROLE.Admin ? (
+        <AdminDashboardContent summary={summary} loading={loading} />
+      ) : null}
+      {role === USER_ROLE.Patient && user ? (
+        <PatientDashboardContent user={user} />
+      ) : null}
+      {role === USER_ROLE.Doctor && user ? (
+        <DoctorDashboardContent
+          user={user}
+          summary={summary}
+          loading={loading}
+        />
       ) : null}
     </div>
   )
