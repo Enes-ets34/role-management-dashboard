@@ -66,3 +66,10 @@ export function getNavItemsForRole(role: UserRole): NavItem[] {
   const allowed = new Set(ROLE_NAV_PATHS[role])
   return NAV_ITEMS.filter((item) => allowed.has(item.to))
 }
+
+export function roleMayAccessMainRoute(
+  role: UserRole,
+  path: MainAppRoutePath
+): boolean {
+  return (ROLE_NAV_PATHS[role] as readonly MainAppRoutePath[]).includes(path)
+}

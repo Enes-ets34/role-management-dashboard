@@ -54,6 +54,10 @@ import {
   type UserGender,
   type UserRole,
 } from '../types/user.types'
+import {
+  FULL_USERS_MANAGEMENT_CAPABILITIES,
+  type UsersManagementCapabilities,
+} from '../types/users-management-capabilities'
 import { AppliedFiltersSummary } from './applied-filters-summary'
 import { UserDetailSheet } from './user-detail-sheet'
 import { UserFormModal } from './user-form-modal'
@@ -78,7 +82,13 @@ function clampAgeFilter(n: number | undefined): number | undefined {
   return Math.max(0, Math.min(AGE_FILTER_MAX, n))
 }
 
-export function UsersManagementView() {
+export type UsersManagementViewProps = {
+  capabilities?: UsersManagementCapabilities
+}
+
+export function UsersManagementView({
+  capabilities = FULL_USERS_MANAGEMENT_CAPABILITIES,
+}: UsersManagementViewProps = {}) {
   const dispatch = useAppDispatch()
   const users = useAppSelector(selectUsersListItems)
   const listTotal = useAppSelector(selectUsersListTotal)
@@ -345,8 +355,9 @@ export function UsersManagementView() {
         <CardHeader className='px-4 sm:px-6'>
           <CardTitle>Kullanıcılar</CardTitle>
           <CardDescription>
-            Mock API ile sayfalama. Üst satırda rol, durum ve cinsiyet için
-            çoklu seçim filtreleri; altta bölüm ve yaş aralığı.
+            {capabilities.canCreateUser
+              ? 'Mock API ile sayfalama. Üst satırda rol, durum ve cinsiyet için çoklu seçim filtreleri; altta bölüm ve yaş aralığı.'
+              : 'Kayıtlı kullanıcıları arayıp filtreleyebilir, satırdan detayı açabilirsiniz. Rol değişikliği, silme ve yeni kayıt bu görünümde yoktur.'}
           </CardDescription>
         </CardHeader>
         <CardContent className='p-0'>
@@ -355,6 +366,7 @@ export function UsersManagementView() {
             onSearchChange={handleSearchChange}
             facetedFilters={userFacetedFilters}
             onAddClick={openUserModal}
+            showAddUserButton={capabilities.canCreateUser}
             disabled={toolbarDisabled}
             isFiltered={toolbarHasActiveFilters}
             onResetFilters={resetAllFilters}
@@ -382,11 +394,17 @@ export function UsersManagementView() {
           ) : systemEmpty ? (
             <EmptyState
               title='Henüz kullanıcı yok'
-              description='Yeni kullanıcı ekleyerek başlayın.'
+              description={
+                capabilities.canCreateUser
+                  ? 'Yeni kullanıcı ekleyerek başlayın.'
+                  : 'Listede henüz kayıt bulunmuyor.'
+              }
               action={
-                <Button type='button' onClick={openUserModal}>
-                  Kullanıcı ekle
-                </Button>
+                capabilities.canCreateUser ? (
+                  <Button type='button' onClick={openUserModal}>
+                    Kullanıcı ekle
+                  </Button>
+                ) : undefined
               }
             />
           ) : filterEmpty ? (
@@ -405,6 +423,9 @@ export function UsersManagementView() {
                 selectedRowIds={selectedUserIds}
                 onSelectedRowIdsChange={setSelectedUserIds}
                 onViewUser={(u) => setDetailUserId(u.id)}
+                canSelectRows={capabilities.canSelectRows}
+                canUpdateRoles={capabilities.canUpdateRoles}
+                canDeleteRows={capabilities.canDeleteUsers}
                 onRoleChange={async (id, role: UserRole) => {
                   try {
                     await dispatch(updateUserRole({ id, role })).unwrap()
@@ -438,45 +459,50 @@ export function UsersManagementView() {
                 ]}
                 onPageSizeChange={handlePageSizeChange}
               />
-              <DataTableBulkActions
-                selectedCount={selectedUserIds.length}
-                entityName='kullanıcı'
-                onClearSelection={() => setSelectedUserIds([])}
-              >
-                <Button
-                  variant='danger'
-                  size='sm'
-                  disabled={mutationBusy}
-                  onClick={() => void handleBulkDeleteSelected()}
+              {capabilities.canBulkDelete && capabilities.canSelectRows ? (
+                <DataTableBulkActions
+                  selectedCount={selectedUserIds.length}
+                  entityName='kullanıcı'
+                  onClearSelection={() => setSelectedUserIds([])}
                 >
-                  Seçilenleri sil
-                </Button>
-              </DataTableBulkActions>
+                  <Button
+                    variant='danger'
+                    size='sm'
+                    disabled={mutationBusy}
+                    onClick={() => void handleBulkDeleteSelected()}
+                  >
+                    Seçilenleri sil
+                  </Button>
+                </DataTableBulkActions>
+              ) : null}
             </div>
           ) : null}
         </CardContent>
       </Card>
 
-      <UserFormModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onSubmit={async (data: NewUserInput) => {
-          try {
-            await dispatch(addUser(data)).unwrap()
-            refetchList()
-            toast.success('Kullanıcı eklendi')
-          } catch (e) {
-            toast.error(unwrapErrorMessage(e, 'Kullanıcı eklenemedi'))
-            dispatch(clearUsersError())
-            throw e
-          }
-        }}
-      />
+      {capabilities.canCreateUser ? (
+        <UserFormModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          onSubmit={async (data: NewUserInput) => {
+            try {
+              await dispatch(addUser(data)).unwrap()
+              refetchList()
+              toast.success('Kullanıcı eklendi')
+            } catch (e) {
+              toast.error(unwrapErrorMessage(e, 'Kullanıcı eklenemedi'))
+              dispatch(clearUsersError())
+              throw e
+            }
+          }}
+        />
+      ) : null}
 
       <UserDetailSheet
         user={detailUser}
         open={detailUserId !== null}
         onClose={() => setDetailUserId(null)}
+        variant={capabilities.canUpdateRoles ? 'admin' : 'doctor'}
       />
     </div>
   )
