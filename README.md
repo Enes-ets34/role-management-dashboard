@@ -112,7 +112,7 @@ The architecture is intentionally designed for future module expansion.
 
 This project follows a **DDD-inspired feature-first architecture**.
 
-The case explicitly expects the solution to be scalable and extensible. :contentReference[oaicite:1]{index=1}
+The case explicitly expects the solution to be scalable and extensible.
 
 For this reason, the codebase is organized by **business domains** rather than only technical layers.
 
@@ -162,7 +162,7 @@ Example future modules:
 
 ## State Management Decision
 
-The case requires centralized global state management. :contentReference[oaicite:2]{index=2}
+The case requires centralized global state management. 
 
 For this reason, **Redux Toolkit** was selected.
 
@@ -183,7 +183,7 @@ Current slices:
 
 ## Naming & Code Standards
 
-This section is explicitly requested by the case. :contentReference[oaicite:3]{index=3}
+This section is explicitly requested by the case.
 
 ### File Naming
 
@@ -260,7 +260,7 @@ This provides:
 
 ## Accessibility (A11y)
 
-The case explicitly requires accessibility support. :contentReference[oaicite:4]{index=4}
+The case explicitly requires accessibility support.
 
 Implemented:
 
@@ -279,7 +279,7 @@ Implemented:
 Bonus requirement implemented with:
 
 - Vitest
-- React Testing Library :contentReference[oaicite:5]{index=5}
+- React Testing Library
 
 Covered scenarios:
 
@@ -301,7 +301,7 @@ Includes:
 - filtering
 - mock authentication-ready flow
 
-This was preferred instead of a real backend as requested by the case. :contentReference[oaicite:6]{index=6}
+This was preferred instead of a real backend as requested by the case.
 
 ---
 
